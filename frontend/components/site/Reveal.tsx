@@ -35,6 +35,7 @@ export function Reveal({
   const reduce = useReducedMotion();
   const mobile = useIsMobile();
   const [active, setActive] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(
     () => () => {
