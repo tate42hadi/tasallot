@@ -1,7 +1,19 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowDown, BookOpen, Users, Award, GraduationCap, Code, Globe } from 'lucide-react';
+import {
+  ArrowDown,
+  BookOpen,
+  Users,
+  Award,
+  GraduationCap,
+  Code,
+  Globe,
+  UsersRound,
+  Presentation,
+  Languages,
+  TrendingUp,
+} from 'lucide-react';
 import { CTAButton } from '@/components/site/CTAButton';
 import { FarsiMarquee } from '@/components/site/FarsiMarquee';
 import { CountUp } from '@/components/site/CountUp';
@@ -15,8 +27,9 @@ import { SECTION_FALLBACK_IMAGE, pickLang, spotlightOf, useSiteMedia, useTeacher
 import { FieldsSkeleton, HeroLoadingOverlay, SpotlightSkeleton } from '@/components/site/Skeletons';
 import ProfileImage from '@/components/site/ProfileImage';
 import AchievementsSwiper from '@/components/site/AchievementsSwiper';
-import BestStudentsShowcase from '@/components/site/BestStudentsShowcase';
 import HeroBackdrop from '@/components/site/HeroBackdrop';
+import CardBackdrop from '@/components/site/CardBackdrop';
+import { FIELD_CARD_IMAGES, getCardImage } from '@/lib/card-images';
 
 export default function HomeView() {
   const { t, lang: locale } = useLang();
@@ -31,10 +44,10 @@ export default function HomeView() {
   const CENTER_INDEX = Math.floor(spotlightTeachers.length / 2);
 
   const STATS = [
-    { icon: Users, label: t.home.statsStudents, value: CENTER_STATS.students, suffix: '', grouping: true },
-    { icon: GraduationCap, label: t.home.statsTeachers, value: teachersLoading ? CENTER_STATS.teachers : teachers.length, suffix: '', grouping: true },
-    { icon: BookOpen, label: t.home.statsClasses, value: CENTER_STATS.englishClasses, suffix: '', grouping: true },
-    { icon: Award, label: t.home.statsSuccess, value: CENTER_STATS.successRate, suffix: '%', grouping: true },
+    { icon: Users, watermark: UsersRound, label: t.home.statsStudents, value: CENTER_STATS.students, suffix: '', grouping: true },
+    { icon: GraduationCap, watermark: Presentation, label: t.home.statsTeachers, value: teachersLoading ? CENTER_STATS.teachers : teachers.length, suffix: '', grouping: true },
+    { icon: BookOpen, watermark: Languages, label: t.home.statsClasses, value: CENTER_STATS.classes, suffix: '', grouping: true },
+    { icon: Award, watermark: TrendingUp, label: t.home.statsSuccess, value: CENTER_STATS.successRate, suffix: '%', grouping: true },
   ];
 
   const FEATURES = [
@@ -85,9 +98,18 @@ export default function HomeView() {
                     initial={{ opacity: 0, y: 36 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ ease: [0.22, 1, 0.36, 1], delay: 0.4, duration: 0.6 }}
-                    className="block text-slate-900"
+                    className="block text-[1.22em] leading-[1.02] text-slate-900"
                   >
-                    {t.home.heroLine1}
+                    {/* the centre's name: bigger, and the double "ll" in orange (Dari has none, so it stays plain) */}
+                    {t.home.heroLine1.split(/(ll)/i).map((part, i) =>
+                      i % 2 === 1 ? (
+                        <span key={i} className="text-toxic-500">
+                          {part}
+                        </span>
+                      ) : (
+                        part
+                      )
+                    )}
                   </motion.span>
                   <motion.span
                     initial={{ opacity: 0, y: 36 }}
@@ -164,6 +186,11 @@ export default function HomeView() {
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 sm:gap-6 sm:px-6 lg:grid-cols-4 lg:px-20">
           {STATS.map((stat, i) => (
             <Reveal key={i} from="up" delay={i * 0.1} activate className="achievement-card">
+              <stat.watermark
+                aria-hidden="true"
+                strokeWidth={1.5}
+                className="achievement-card__watermark pointer-events-none absolute -bottom-5 -right-5 -z-10 h-28 w-28 -rotate-12 opacity-[0.2] sm:h-32 sm:w-32"
+              />
               <span className="achievement-card__badge">
                 <stat.icon size={20} />
               </span>
@@ -318,13 +345,15 @@ export default function HomeView() {
                 const style = FIELD_STYLE[field.category ?? ''] ?? FIELD_STYLE.english;
                 const FieldIcon = style.icon;
                 const title = pickLang(field.title, locale);
+                const cardImage = getCardImage(FIELD_CARD_IMAGES[field.category ?? '']);
                 return (
                   <Reveal
                     key={field.id}
                     from={edgeSide(i, fieldItems.items.length)}
                     activate
-                    className="group relative overflow-hidden border border-white/15 border-t-4 border-t-toxic-500 bg-white/10 backdrop-blur-md transition-all duration-500 hover:border-toxic-400/60 hover:bg-white/20 hover:shadow-lg data-[active=true]:border-toxic-400/60 data-[active=true]:bg-white/20 data-[active=true]:shadow-lg"
+                    className={`group relative isolate overflow-hidden ${cardImage ? 'photo-card photo-card--dark' : ''} border border-white/15 border-t-4 border-t-toxic-500 bg-white/10 backdrop-blur-md transition-all duration-500 hover:border-toxic-400/60 hover:bg-white/20 hover:shadow-lg data-[active=true]:border-toxic-400/60 data-[active=true]:bg-white/20 data-[active=true]:shadow-lg`}
                   >
+                    {cardImage && <CardBackdrop image={cardImage} tone="dark" />}
                     {field.hasOwnImage && (
                       <div className="relative aspect-[16/9] w-full overflow-hidden">
                         <Image
@@ -358,8 +387,6 @@ export default function HomeView() {
           )}
         </div>
       </section>
-
-      <BestStudentsShowcase />
 
       <section className="relative overflow-hidden bg-brand-blue-900 py-24 lg:py-32">
 

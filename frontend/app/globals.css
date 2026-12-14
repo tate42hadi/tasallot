@@ -365,9 +365,20 @@ body {
   background: rgb(var(--surface, 255 255 255));
   padding: 2rem 1.25rem;
   box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.18);
+  /* the big faded watermark icon sits inside the card (-z-10) and is clipped by its rounded corners */
+  isolation: isolate;
+  overflow: hidden;
   transition:
     background-color 0.4s ease,
     border-color 0.4s ease;
+}
+.achievement-card__watermark {
+  color: rgb(var(--ach-idle));
+  transition: color 0.4s ease;
+}
+.achievement-card:hover .achievement-card__watermark,
+.achievement-card[data-active="true"] .achievement-card__watermark {
+  color: #fff;
 }
 .achievement-card__badge {
   display: flex;
@@ -1139,4 +1150,52 @@ html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 23
   .login-btn:focus-visible .login-btn__shine,
   .login-btn:focus-visible .login-btn__icon { animation: none; }
   .login-btn { transition: none; }
+}
+
+/* ---------- Achievements gallery swiper (cards with the text under the picture) ---------- */
+.gal-swiper {
+  padding-block: 0.5rem 0.25rem;
+}
+.gal-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5rem;
+}
+.gal-dots .swiper-pagination-bullet {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.25rem;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.28;
+  cursor: pointer;
+  transition:
+    width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease,
+    background-color 0.3s ease;
+}
+.gal-dots .swiper-pagination-bullet:hover {
+  opacity: 0.6;
+}
+.gal-dots .swiper-pagination-bullet-active {
+  width: 1.75rem;
+  opacity: 1;
+  background: #ff5500;
+}
+.gal-nav.swiper-button-lock,
+.gal-dots.swiper-pagination-lock {
+  display: none;
+}
+.gal-nav.swiper-button-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---------- text on top of a bright card picture: a soft halo keeps it readable ---------- */
+.photo-card {
+  text-shadow: 0 0 10px rgb(var(--surface) / 0.95), 0 1px 3px rgb(var(--surface) / 0.9);
+}
+.photo-card--dark {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.8), 0 0 2px rgb(0 0 0 / 0.7);
 }

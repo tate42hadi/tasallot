@@ -1,19 +1,28 @@
 'use client';
 
-import { MapPin, Phone, Clock } from 'lucide-react';
+import { MapPin, Phone, Clock, Facebook, Instagram, MessageCircle, Send } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { SOCIAL_LINKS, type SocialId } from '@/lib/social';
 import { Reveal } from '@/components/site/Reveal';
 import { useLang } from '@/lib/language-context';
 import PageHero from '@/components/site/PageHero';
 import ContactForm from '@/components/site/ContactForm';
 
 const PHONE_NUMBERS = [
-  '+93 700000001',
-  '+93 700000002',
-  '+93 700000003',
+  '078 595 6719',
+  '078 031 7194',
+  '078 094 0714',
 ];
 
+const SOCIAL_ICONS: Record<SocialId, ComponentType<{ size?: number | string; strokeWidth?: number | string }>> = {
+  instagram: Instagram,
+  facebook: Facebook,
+  whatsapp: MessageCircle,
+  telegram: Send,
+};
+
 export default function ContactView() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -97,6 +106,27 @@ export default function ContactView() {
                 </Reveal>
               ))}
             </div>
+
+            <ul className="mt-6 flex flex-wrap items-center gap-3" aria-label={lang === 'fa' ? 'شبکه‌های اجتماعی' : 'Social media'}>
+              {SOCIAL_LINKS.map(({ id, label, labelFa, href }) => {
+                const Icon = SOCIAL_ICONS[id];
+                const name = lang === 'fa' ? labelFa : label;
+                return (
+                  <li key={id}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={name}
+                      title={name}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-all duration-300 hover:-translate-y-1 hover:border-toxic-500 hover:text-toxic-500 focus-visible:-translate-y-1 focus-visible:border-toxic-500 focus-visible:text-toxic-500 focus-visible:outline-none"
+                    >
+                      <Icon size={18} strokeWidth={1.5} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </Reveal>
         </div>
 

@@ -6,6 +6,7 @@ import Footer from '@/components/site/Footer';
 import { ThemeProvider } from '@/lib/theme-context';
 import { LanguageProvider } from '@/lib/language-context';
 import AuthProvider from '@/components/site/AuthProvider';
+import FeedbackWidget from '@/components/site/FeedbackWidget';
 import { JsonLd } from '@/components/site/JsonLd';
 import PageLoader from '@/components/site/PageLoader';
 import { DEFAULT_OG_IMAGE, GOOGLE_SITE_VERIFICATION, SITE_NAME, SITE_URL } from '@/lib/site';
@@ -118,6 +119,7 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider>
             <AuthProvider>
+              <FeedbackWidget />
               <Navbar />
               <main id="main-content" className="overflow-x-clip pt-[var(--nav-h)]">{children}</main>
               <Footer />

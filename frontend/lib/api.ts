@@ -53,7 +53,7 @@ export const TEACHERS: Teacher[] = [
 export const CENTER_STATS = {
   students: 500,
   teachers: TEACHERS.length,
-  englishClasses: 30,
+  classes: 38,
   successRate: 95,
   founded: 2018,
 };
@@ -111,7 +111,7 @@ const COURSE_DATA: Omit<CourseClass, 'slug'>[] = [
     description: 'Learn the basics of programming with Python: variables, loops, functions and data structures.',
     descriptionFa: 'مبانی برنامه‌نویسی با پایتون را بیاموزید: متغیرها، حلقه‌ها، توابع و ساختارهای داده.',
     instructor: 'Ehsan Ehsani', instructorFa: 'احسانی احسانی',
-    level: 'Beginner', duration: '10 weeks', durationFa: '۱۰ هفته', category: 'Computer',
+    level: 'Beginner', duration: '12 weeks', durationFa: '۱۲ هفته', category: 'Computer',
   },
   {
     id: 8,
@@ -120,7 +120,7 @@ const COURSE_DATA: Omit<CourseClass, 'slug'>[] = [
     description: 'Build modern websites with CSS, React and JavaScript: sites that work well, have an interactive design and follow SEO best practices.',
     descriptionFa: 'با استفاده از ابزارها و زبان‌های مدرن CSS، React و JavaScript، وب‌سایت‌هایی بسازید که کارکرد مناسب و طراحی تعاملی دارند و با قوانین سئو (SEO) نیز سازگارند.',
     instructor: 'Hadi Haidari', instructorFa: 'هادی حیدری',
-    level: 'Intermediate', duration: '12 weeks', durationFa: '۱۲ هفته', category: 'Computer',
+    level: 'Intermediate', duration: '30 weeks', durationFa: '۳۰ هفته', category: 'Computer',
   },
   {
     id: 9,
@@ -260,3 +260,61 @@ export async function postContactMessage(payload: { name: string; email: string;
   }
 }
 
+// ---------------------------------------------------------------------------
+// Feedback / "Rate Us" widget (POST /api/feedback/, GET + PATCH for the superuser)
+// ---------------------------------------------------------------------------
+export interface FeedbackItem {
+  id: number;
+  sender: string;
+  username: string;
+  name: string;
+  message: string;
+  rating: number;
+  is_read: boolean;
+  created_at: string;
+}
+
+export class FeedbackApiError extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`Feedback request failed (${status})`);
+    this.status = status; // 0 = the server could not be reached
+  }
+}
+
+async function feedbackRequest<T>(path: string, init: { method: string; token?: string; body?: unknown }): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${DJANGO_API_URL}${path}`, {
+      method: init.method,
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init.token ? { Authorization: `Token ${init.token}` } : {}),
+      },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+  } catch {
+    throw new FeedbackApiError(0);
+  }
+  if (!response.ok) throw new FeedbackApiError(response.status);
+  return response.json() as Promise<T>;
+}
+
+export const postFeedback = (
+  payload: { rating: number; message: string; name?: string; website?: string },
+  token?: string
+) => feedbackRequest<{ id: number }>('/api/feedback/', { method: 'POST', token, body: payload });
+
+export const getFeedback = (token: string) =>
+  feedbackRequest<{ unread_count: number; count: number; results: FeedbackItem[] }>('/api/feedback/', {
+    method: 'GET',
+    token,
+  });
+
+export const markFeedbackRead = (token: string, ids?: number[]) =>
+  feedbackRequest<{ updated: number; unread_count: number }>('/api/feedback/mark-read/', {
+    method: 'PATCH',
+    token,
+    body: ids ? { ids } : {},
+  });

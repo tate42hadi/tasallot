@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Languages, Home, BookOpen, Users, Mail, Trophy } from 'lucide-react';
+import { Languages, Home, BookOpen, Users, Mail, Trophy, Medal } from 'lucide-react';
 import { useLang } from '@/lib/language-context';
 import StarButton from '@/components/site/StarButton';
 import ThemeSwitch from '@/components/site/ThemeSwitch';
@@ -25,13 +25,14 @@ export function Navbar() {
     { href: '/classes', label: t.nav.classes, icon: BookOpen },
     { href: '/about', label: t.nav.about, icon: Users },
     { href: '/achievements', label: t.nav.achievements, icon: Trophy },
+    { href: '/best-students', label: t.nav.bestStudents, icon: Medal },
     { href: '/contact', label: t.nav.contact, icon: Mail },
   ];
 
   useEffect(() => setIsOpen(false), [pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
-    const mq = window.matchMedia('(min-width: 1024px)');
+    const mq = window.matchMedia('(min-width: 1280px)');
     const onChange = () => mq.matches && setIsOpen(false);
     window.addEventListener('keydown', onKey);
     mq.addEventListener('change', onChange);
@@ -49,8 +50,8 @@ export function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 h-[var(--nav-h)] border-b border-tint-200 bg-surface px-4 sm:px-6 lg:px-10">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4">
-        <Link href="/" className="logo-link group flex items-center gap-3" onClick={() => setIsOpen(false)}>
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 sm:gap-4">
+        <Link href="/" className="logo-link group flex shrink-0 items-center gap-2 sm:gap-3" onClick={() => setIsOpen(false)}>
           <Image
             src="/images/logo-132.webp"
             alt={lang === 'fa' ? 'لوگوی تسلط' : 'Tasallot logo'}
@@ -59,7 +60,7 @@ export function Navbar() {
             priority
             className="logo-3d h-11 w-11 object-contain"
           />
-          <span className="logo-word hidden font-display text-xl font-bold tracking-tight text-slate-900 min-[480px]:inline sm:text-2xl">
+          <span className="logo-word whitespace-nowrap font-display text-xl font-bold tracking-tight text-slate-900 text-lg min-[400px]:text-xl sm:text-2xl">
             {lang === 'fa' ? (
               'تسلط'
             ) : (
@@ -70,7 +71,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-2 lg:flex" aria-label={menuLabel}>
+        <nav className="hidden items-center gap-1 xl:flex 2xl:gap-2" aria-label={menuLabel}>
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -78,7 +79,7 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`group relative px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-widest transition-colors duration-300 hover:text-toxic-500 ${
+                className={`group relative px-3 py-2.5 font-mono text-xs 2xl:px-5 font-medium uppercase tracking-widest transition-colors duration-300 hover:text-toxic-500 ${
                   isActive ? 'text-toxic-500' : 'text-slate-900'
                 }`}
               >
@@ -95,9 +96,9 @@ export function Navbar() {
         </nav>
 
         {/* Right side: the account button is OUTSIDE the mobile menu, so it is always visible */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <AuthButton />
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           <StarButton
             onClick={toggleLang}
             className="font-mono text-xs uppercase tracking-widest"
@@ -109,13 +110,13 @@ export function Navbar() {
           <ThemeSwitch className="theme-switch--sm" label={themeLabel} />
         </div>
 
-        <div className="z-50 flex items-center lg:hidden">
+        <div className="z-50 flex items-center xl:hidden">
           <button
               onClick={() => setIsOpen((prev) => !prev)}
               aria-label={menuLabel}
               aria-expanded={isOpen}
               aria-controls="mobile-drawer"
-              className="flex cursor-pointer flex-col items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-toxic-500 lg:hidden"
+              className="flex cursor-pointer flex-col items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-toxic-500 xl:hidden"
             >
               <span
                 className={`my-[3px] block h-[2px] w-6 bg-slate-900 transition-all duration-300 ease-in-out ${
@@ -139,7 +140,7 @@ export function Navbar() {
 
         <div
           id="mobile-drawer"
-          className={`fixed top-0 z-40 h-screen w-[260px] overflow-y-auto border-tint-200 bg-surface pt-[var(--nav-h)] shadow-2xl transition-all duration-300 ease-in-out ltr:border-l rtl:border-r lg:hidden ${
+          className={`fixed top-0 z-40 h-screen w-[260px] overflow-y-auto border-tint-200 bg-surface pt-[var(--nav-h)] shadow-2xl transition-all duration-300 ease-in-out ltr:border-l rtl:border-r xl:hidden ${
             isOpen
               ? 'visible opacity-100 ltr:right-0 rtl:left-0'
               : 'pointer-events-none invisible opacity-0 ltr:-right-[280px] rtl:-left-[280px]'
@@ -192,7 +193,7 @@ export function Navbar() {
           <div
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
-            className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden"
+            className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm transition-opacity duration-300 xl:hidden"
           />
         )}
       </div>

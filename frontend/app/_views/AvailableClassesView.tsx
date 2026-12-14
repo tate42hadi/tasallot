@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Medal, RefreshCw } from 'lucide-react';
+import { CalendarX2, ChevronRight, Medal, RefreshCw } from 'lucide-react';
 import { useLang } from '@/lib/language-context';
 import { formatAfs, getCourseBySlug } from '@/lib/api';
 import {
@@ -336,6 +336,9 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
       ? course!.titleFa
       : course!.title;
   const intro = department ? t.sessions.deptDesc[department] : lang === 'fa' ? course!.descriptionFa : course!.description;
+  // "Available" = running or about to start. A department with none of those shows one friendly message.
+  const hasAvailable = sessions.some((s) => getSessionStatus(s, today) !== 'ended');
+  const departmentEmpty = state === 'ready' && department !== null && !hasAvailable;
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: t.sessions.all },
     { id: 'boys', label: t.sessions.boys },
@@ -370,7 +373,7 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
             {intro}
           </p>
           <Link
-            href="/achievements#best-students"
+            href="/best-students"
             className="mt-6 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-toxic-500 underline-offset-4 hover:underline focus-visible:underline"
           >
             <Medal size={16} aria-hidden="true" />
@@ -380,6 +383,7 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
       </header>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-20 lg:py-16">
+        {!departmentEmpty && (
         <div
           role="group"
           aria-label={t.sessions.filterLabel}
@@ -402,6 +406,7 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
             );
           })}
         </div>
+        )}
 
         {state === 'loading' && <SessionTableSkeleton label={t.sessions.loading} />}
 
@@ -419,7 +424,19 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
           </div>
         )}
 
-        {state === 'ready' && (
+        {departmentEmpty && (
+          <div
+            role="status"
+            className="mx-auto flex max-w-xl flex-col items-center border border-dashed border-tint-200 bg-surface px-6 py-14 text-center"
+          >
+            <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-toxic-500/10 text-toxic-500">
+              <CalendarX2 size={26} aria-hidden="true" />
+            </span>
+            <p className="font-display text-lg font-bold text-slate-900 sm:text-xl">{t.sessions.emptyDepartment}</p>
+          </div>
+        )}
+
+        {state === 'ready' && !departmentEmpty && (
           <>
             <SessionTable kind="ongoing" rows={ongoing} courseTitle={courseTitle} t={t} lang={lang} f={f} />
             <SessionTable kind="incoming" rows={incoming} courseTitle={courseTitle} t={t} lang={lang} f={f} />

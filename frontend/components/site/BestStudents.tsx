@@ -3,6 +3,7 @@
 import { BestStudentsSkeleton } from '@/components/site/Skeletons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Medal } from 'lucide-react';
 import { useLang } from '@/lib/language-context';
 import { Reveal } from '@/components/site/Reveal';
 import BestStudentCard from '@/components/site/BestStudentCard';
@@ -14,7 +15,7 @@ const FILTERS: Filter[] = ['all', 'english', 'computer', 'german'];
 // With exactly 3 featured students they form a podium: the first (newest) one is in the middle and lifted.
 const PODIUM_CLASSES = ['lg:order-2', 'lg:order-1 lg:mt-8', 'lg:order-3 lg:mt-8'];
 
-export default function BestStudents() {
+export default function BestStudents({ showHeading = true }: { showHeading?: boolean }) {
   const { t, lang } = useLang();
   const b = t.bestStudents;
   const [students, setStudents] = useState<BestStudent[]>([]);
@@ -44,7 +45,7 @@ export default function BestStudents() {
     };
   }, [load]);
 
-  // Opened through /achievements#best-students: scroll again once the cards have loaded (the layout shifts).
+  // Opened through /best-students#best-students: scroll again once the cards have loaded (the layout shifts).
   useEffect(() => {
     if (status === 'ready' && window.location.hash === '#best-students') {
       document.getElementById('best-students')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -67,10 +68,13 @@ export default function BestStudents() {
     department: b.filters[s.category],
   });
   const podium = featured.length === 3;
-  const isEmpty = status === 'ready' && featured.length + rest.length === 0;
+  // No best students at all (nothing published in the admin yet) vs. nothing in the chosen department.
+  const noStudents = status === 'ready' && students.length === 0;
+  const isEmpty = status === 'ready' && !noStudents && featured.length + rest.length === 0;
 
   return (
     <section id="best-students" aria-labelledby="best-students-title" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-12 sm:px-6 sm:py-16 lg:px-20 lg:py-24">
+      {showHeading && (
       <Reveal className="mb-8 text-center sm:mb-10">
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-toxic-500">{b.label}</p>
         <h2 id="best-students-title" className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
@@ -79,8 +83,10 @@ export default function BestStudents() {
         </h2>
         <p className="mx-auto mt-4 max-w-2xl font-body text-sm text-slate-600 sm:text-base">{b.subtitle}</p>
       </Reveal>
+      )}
 
-      {/* Department filter tabs */}
+      {/* Department filter tabs (hidden while there is nothing to filter) */}
+      {!noStudents && (
       <Reveal className="mb-10 flex flex-wrap justify-center gap-2 sm:mb-14">
         <div role="group" aria-label={b.filtersLabel} className="flex flex-wrap justify-center gap-2">
           {FILTERS.map((f) => (
@@ -100,6 +106,7 @@ export default function BestStudents() {
           ))}
         </div>
       </Reveal>
+      )}
 
       {status === 'loading' && <BestStudentsSkeleton label={b.loading} count={4} />}
 
@@ -119,13 +126,26 @@ export default function BestStudents() {
         </div>
       )}
 
+      {noStudents && (
+        <Reveal
+          role="status"
+          className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-dashed border-tint-200 bg-surface px-6 py-16 text-center shadow-sm"
+        >
+          <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-toxic-500/10 text-toxic-500">
+            <Medal size={30} aria-hidden="true" />
+          </span>
+          <p className="font-display text-xl font-bold text-slate-900 sm:text-2xl">{b.emptyPage}</p>
+          <p className="mt-2 max-w-sm font-body text-sm text-slate-600 sm:text-base">{b.emptyPageHint}</p>
+        </Reveal>
+      )}
+
       {isEmpty && (
         <p role="status" className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-200 p-8 text-center font-body text-slate-600">
-          {students.length === 0 ? b.emptyAll : b.emptyFilter}
+          {b.emptyFilter}
         </p>
       )}
 
-      {status === 'ready' && !isEmpty && (
+      {status === 'ready' && !isEmpty && !noStudents && (
         <>
           {/* Featured / podium spotlight */}
           {featured.length > 0 && (

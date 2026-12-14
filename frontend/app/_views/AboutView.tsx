@@ -2,9 +2,8 @@
 
 import { motion } from 'framer-motion';
 import { useEffect } from 'react';
-import { Award, Zap, TrendingUp, Code2, ExternalLink } from 'lucide-react';
+import { Award, Zap, TrendingUp, ShieldCheck, Sparkles, HeartHandshake } from 'lucide-react';
 import { CountUp } from '@/components/site/CountUp';
-import ProfileCard from '@/components/site/ProfileCard';
 import TeacherCard from '@/components/site/TeacherCard';
 import { Reveal, edgeSide } from '@/components/site/Reveal';
 import { useColumns, useIsMobile } from '@/hooks/use-media';
@@ -13,37 +12,6 @@ import PageHero from '@/components/site/PageHero';
 import { CENTER_STATS } from '@/lib/api';
 import { useTeachers } from '@/lib/cms';
 import { TeachersGridSkeleton } from '@/components/site/Skeletons';
-import { DEVELOPERS } from '@/lib/developers';
-
-const DEV_WAVE_PATHS = [
-  'M0 200 C300 100 900 300 1200 200 C1500 100 2100 300 2400 200',
-  'M0 220 C250 330 950 90 1200 220 C1450 330 2150 90 2400 220',
-  'M0 180 C400 60 800 320 1200 180 C1600 60 2000 320 2400 180',
-];
-
-const DEVELOPERS_BG_CSS = `
-.dv-root {
-  background: linear-gradient(180deg, rgb(var(--plum-deep)) 0%, rgb(var(--plum-deep)) 100%);
-}
-.dv-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.dv-blob { position: absolute; border-radius: 50%; }
-.dv-blob-1 { width: 60vmax; height: 44vmax; left: -16%; top: -30%;
-  background: radial-gradient(closest-side, rgb(var(--plum) / 0.55), transparent); }
-.dv-blob-2 { width: 50vmax; height: 38vmax; right: -14%; bottom: -26%;
-  background: radial-gradient(closest-side, rgb(255 85 0 / 0.16), transparent); }
-.dv-wave-wrap { position: absolute; left: 0; width: 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
-          mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); }
-.dv-wave-wrap-1 { top: 6%;  height: 44%; }
-.dv-wave-wrap-2 { top: 30%; height: 50%; }
-.dv-wave-wrap-3 { top: 54%; height: 38%; }
-.dv-waves { display: block; width: 200%; height: 100%; }
-.dv-waves path { fill: none; stroke: rgb(var(--plum) / 0.35); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.dv-waves-1 { animation: dv-slide 70s linear infinite; }
-.dv-waves-2 { animation: dv-slide 95s linear infinite reverse; }
-.dv-waves-3 { animation: dv-slide 120s linear infinite; }
-@keyframes dv-slide { to { transform: translate3d(-50%, 0, 0); } }
-`;
 
 export default function AboutView() {
   const { t, lang } = useLang();
@@ -70,9 +38,9 @@ export default function AboutView() {
   }, []);
 
   const VALUES = [
-    { icon: Award, title: t.about.valueTitle1, text: t.about.valueDesc1 },
-    { icon: Zap, title: t.about.valueTitle2, text: t.about.valueDesc2 },
-    { icon: TrendingUp, title: t.about.valueTitle3, text: t.about.valueDesc3 },
+    { icon: Award, watermark: ShieldCheck, title: t.about.valueTitle1, text: t.about.valueDesc1 },
+    { icon: Zap, watermark: Sparkles, title: t.about.valueTitle2, text: t.about.valueDesc2 },
+    { icon: TrendingUp, watermark: HeartHandshake, title: t.about.valueTitle3, text: t.about.valueDesc3 },
   ];
 
   return (
@@ -145,8 +113,13 @@ export default function AboutView() {
                 key={i}
                 from={edgeSide(i, VALUES.length)}
                 activate
-                className="group border border-tint-100 border-t-4 border-t-brand-blue-600 bg-surface p-6 sm:p-8 transition-colors duration-500 hover:border-toxic-500/30 data-[active=true]:border-toxic-500/30"
+                className="group relative isolate overflow-hidden border border-tint-100 border-t-4 border-t-brand-blue-600 bg-surface p-6 sm:p-8 transition-colors duration-500 hover:border-toxic-500/30 data-[active=true]:border-toxic-500/30"
               >
+                <val.watermark
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                  className="pointer-events-none absolute -bottom-6 -right-6 -z-10 h-36 w-36 -rotate-12 text-toxic-500 opacity-[0.2] transition-transform duration-700 ease-out group-hover:scale-110 group-data-[active=true]:scale-110 sm:h-40 sm:w-40"
+                />
                 <val.icon className="text-toxic-500 transition-transform duration-500 group-hover:scale-110 group-data-[active=true]:scale-110" size={28} />
                 <h3 className="mt-5 font-display text-xl sm:text-2xl font-bold text-slate-900">
                   {val.title}
@@ -195,63 +168,6 @@ export default function AboutView() {
             ))}
           </div>
         )}
-        </div>
-      </section>
-
-      <section id="developers" className="dv-root relative scroll-mt-28 overflow-hidden py-12 sm:py-16 lg:py-24">
-        <style dangerouslySetInnerHTML={{ __html: DEVELOPERS_BG_CSS }} />
-        <div className="dv-bg" aria-hidden="true">
-          <span className="dv-blob dv-blob-1" />
-          <span className="dv-blob dv-blob-2" />
-          {[1, 2, 3].map((n) => (
-            <div key={n} className={`dv-wave-wrap dv-wave-wrap-${n}`}>
-              <svg className={`dv-waves dv-waves-${n}`} viewBox="0 0 2400 400" preserveAspectRatio="none">
-                <path d={DEV_WAVE_PATHS[n - 1]} />
-              </svg>
-            </div>
-          ))}
-        </div>
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-20">
-          <Reveal className="mb-8 sm:mb-12 flex items-center gap-3">
-            <Code2 size={20} className="text-toxic-400" />
-            <span className="font-mono text-xs uppercase tracking-widest text-toxic-400">
-              {t.developers.title}
-            </span>
-            <div className="h-px w-16 bg-toxic-500" />
-          </Reveal>
-
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white lg:text-5xl">
-            {t.developers.heading}
-          </h2>
-
-          <div className="mt-10 sm:mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2">
-            {DEVELOPERS.map((dev, i) => (
-              <Reveal key={dev.id} from="up" delay={i * 0.1}>
-                <ProfileCard
-                  category="developer"
-                  name={lang === 'fa' ? dev.full_nameFa : dev.full_name}
-                  role={lang === 'fa' ? dev.roleFa : dev.role}
-                  imageUrl={dev.photo}
-                  categoryLabel={lang === 'fa' ? 'توسعه‌دهنده' : 'Developer'}
-                />
-                <p
-                  className="mx-auto mt-6 max-w-[20rem] font-body text-sm leading-relaxed text-white/80"
-                  dir={lang === 'fa' ? 'rtl' : 'ltr'}
-                >
-                  {lang === 'fa' ? dev.descriptionFa : dev.description}
-                </p>
-                <a
-                  href={dev.portfolio}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mx-auto mt-4 flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-widest text-toxic-400 underline-offset-4 hover:underline focus-visible:underline"
-                >
-                  {t.developers.portfolio}
-                  <ExternalLink size={14} aria-hidden="true" />
-                </a>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
     </div>

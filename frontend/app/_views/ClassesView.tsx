@@ -10,7 +10,8 @@ import { useColumns, useIsMobile } from '@/hooks/use-media';
 import { useLang } from '@/lib/language-context';
 import PageHero from '@/components/site/PageHero';
 import { CLASSES, CourseClass } from '@/lib/api';
-import LiveClasses from '@/components/site/LiveClasses';
+import CardBackdrop from '@/components/site/CardBackdrop';
+import { getCardImage } from '@/lib/card-images';
 
 type Category = 'English' | 'Computer' | 'German';
 
@@ -51,14 +52,16 @@ export default function ClassesView() {
   }, []);
 
   const renderClassCard = (cls: CourseClass, i: number) => {
+    const cardImage = getCardImage(cls.slug);
     return (
       <Reveal
         key={cls.id}
         from="up"
         delay={(i % staggerGroup) * staggerStep}
         activate
-        className="group relative flex flex-col border border-slate-200 border-t-4 border-t-brand-blue-600 bg-surface p-5 sm:p-6 transition-all duration-500 hover:border-toxic-500/40 shadow-sm hover:shadow-md data-[active=true]:border-toxic-500/40 data-[active=true]:shadow-md"
+        className={`group relative isolate flex flex-col overflow-hidden ${cardImage ? 'photo-card' : ''} border border-slate-200 border-t-4 border-t-brand-blue-600 bg-surface p-5 sm:p-6 transition-all duration-500 hover:border-toxic-500/40 shadow-sm hover:shadow-md data-[active=true]:border-toxic-500/40 data-[active=true]:shadow-md`}
       >
+        {cardImage && <CardBackdrop image={cardImage} />}
         <div className="flex items-center justify-between">
           <span className="border border-tint-200 bg-tint-50 px-3 py-1.5 font-mono text-xs uppercase tracking-widest text-azure-deep">
             {t.levels[cls.level as keyof typeof t.levels] || cls.level}
@@ -94,7 +97,7 @@ export default function ClassesView() {
           </span>
         </div>
         <Link
-          href="/achievements#best-students"
+          href="/best-students"
           aria-label={`${t.classes.bestStudents}: ${lang === 'fa' ? cls.titleFa : cls.title}`}
           className="mt-3 inline-flex items-center gap-1.5 self-start font-mono text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-colors hover:text-toxic-500 hover:underline focus-visible:text-toxic-500"
         >
@@ -136,7 +139,7 @@ export default function ClassesView() {
               <ArrowRight size={14} className="transition-transform duration-300 group-hover/link:translate-x-1 rtl:rotate-180 rtl:group-hover/link:-translate-x-1" aria-hidden="true" />
             </Link>
             <Link
-              href="/achievements#best-students"
+              href="/best-students"
               className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-slate-500 underline-offset-4 hover:text-toxic-500 hover:underline focus-visible:underline"
             >
               <Medal size={14} aria-hidden="true" />
@@ -158,10 +161,7 @@ export default function ClassesView() {
 
       <section id="courses" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-24 scroll-mt-28">
         {CATEGORIES.map((cat) => renderCategorySection(cat))}
-
       </section>
-
-      <LiveClasses />
     </div>
   );
 }
