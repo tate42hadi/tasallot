@@ -12,6 +12,7 @@ from .models import (
     ClassItem,
     ContactMessage,
     CoursePrice,
+    Feedback,
     FieldOfActivity,
     FieldsMainImage,
     GalleryMoment,
@@ -165,6 +166,46 @@ class ContactMessageAdmin(admin.ModelAdmin):
         queryset.update(is_read=True)
 
     @admin.action(description='Mark selected messages as unread')
+    def mark_as_unread(self, request, queryset):
+        queryset.update(is_read=False)
+
+
+# -----------------------------------------------------------------------------
+# Feedback (the website's "Rate Us" chat widget)
+# -----------------------------------------------------------------------------
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ('sender_display', 'stars', 'short_message', 'created_at', 'is_read')
+    list_editable = ('is_read',)
+    list_filter = ('is_read', 'rating', 'created_at')
+    search_fields = ('name', 'message', 'user__username')
+    date_hierarchy = 'created_at'
+    ordering = ('-created_at',)
+    list_select_related = ('user',)
+    readonly_fields = ('name', 'user', 'rating', 'message', 'created_at')
+    fields = ('name', 'user', 'rating', 'message', 'created_at', 'is_read')
+    actions = ['mark_as_read', 'mark_as_unread']
+
+    def has_add_permission(self, request):
+        return False  # feedback only arrives through the website widget
+
+    @admin.display(description='From')
+    def sender_display(self, obj):
+        return obj.name or (obj.user.get_username() if obj.user_id else 'Guest')
+
+    @admin.display(description='Rating', ordering='rating')
+    def stars(self, obj):
+        return f"{'★' * obj.rating}{'☆' * (5 - obj.rating)}  ({obj.rating}/5)"
+
+    @admin.display(description='Message')
+    def short_message(self, obj):
+        return Truncator(obj.message).chars(80)
+
+    @admin.action(description='Mark selected feedback as read')
+    def mark_as_read(self, request, queryset):
+        queryset.update(is_read=True)
+
+    @admin.action(description='Mark selected feedback as unread')
     def mark_as_unread(self, request, queryset):
         queryset.update(is_read=False)
 

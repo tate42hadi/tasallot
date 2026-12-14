@@ -2,6 +2,7 @@ import calendar
 import datetime
 
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.conf import settings
 from django.db import models
 from django.db.models.signals import post_delete, pre_save, post_save
@@ -211,6 +212,32 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"{self.name} <{self.email}> ({self.created_at:%Y-%m-%d})"
+
+
+class Feedback(models.Model):
+    """A star rating + message sent from the website's floating "Rate Us" chat widget.
+
+    Anyone can send one (a guest may add a name); when the sender is logged in the account is stored too.
+    Only superusers can read them through the API (GET /api/feedback/).
+    """
+
+    name = models.CharField(max_length=100, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='feedback'
+    )
+    message = models.TextField(max_length=1000)
+    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Feedback'
+        verbose_name_plural = 'Feedback'
+
+    def __str__(self):
+        who = self.name or (self.user.get_username() if self.user_id else 'Guest')
+        return f"{who} - {self.rating}/5 ({self.created_at:%Y-%m-%d})"
 
 
 # =============================================================================

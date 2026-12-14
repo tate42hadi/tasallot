@@ -8,7 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import BestStudent, ClassItem, ContactMessage, PageHero, SiteMedia, Teacher, UserProfile
+from .models import BestStudent, ClassItem, ContactMessage, Feedback, PageHero, SiteMedia, Teacher, UserProfile
 
 
 def absolute_url(serializer, file_field):
@@ -67,6 +67,37 @@ class ContactMessageSerializer(serializers.ModelSerializer):
             'name': {'min_length': 2, 'max_length': 100},
             'message': {'min_length': 10, 'max_length': 2000},
         }
+
+
+class FeedbackCreateSerializer(serializers.ModelSerializer):
+    """What a visitor may send from the "Rate Us" widget: a 1-5 rating, a message and an optional name."""
+
+    class Meta:
+        model = Feedback
+        fields = ['id', 'name', 'message', 'rating', 'created_at']
+        read_only_fields = ['id', 'created_at']
+        extra_kwargs = {
+            'name': {'required': False, 'allow_blank': True, 'max_length': 100},
+            'message': {'min_length': 2, 'max_length': 1000},
+        }
+
+
+class FeedbackSerializer(serializers.ModelSerializer):
+    """What the superuser sees in the feedback inbox."""
+
+    sender = serializers.SerializerMethodField()
+    username = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Feedback
+        fields = ['id', 'sender', 'username', 'name', 'message', 'rating', 'is_read', 'created_at']
+        read_only_fields = fields
+
+    def get_username(self, obj):
+        return obj.user.get_username() if obj.user_id else ''
+
+    def get_sender(self, obj):
+        return obj.name or self.get_username(obj)
 
 
 User = get_user_model()
