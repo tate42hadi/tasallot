@@ -26,8 +26,8 @@ const SOCIAL_ICONS: Record<
 };
 
 const DEV_CREDITS = [
-  { name: "Mohammad Ehsan Ehsani", href: "https://portfolio-b138.vercel.app/" },
-  { name: "Hadi Haidari", href: "https://hadi-portfolio-five.vercel.app" },
+  { name: "Mohammad Ehsan Ehsani", href: "https://hadi-portfolio-five.vercel.app/" },
+  { name: "Hadi Haidari", href: "portfolio-satouro0.vercel.app" },
 ];
 
 const THEME_CSS = `
@@ -63,7 +63,7 @@ const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const STYLES = `
 .lf-root { background: var(--lf-bg); color: var(--lf-text); --lf-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    transition: background-color 0.4s ease, color 0.4s ease; }
+  transition: background-color 0.4s ease, color 0.4s ease; }
 .lf-rule { border-top: 1px solid var(--lf-line); }
 
 .lf-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
@@ -88,7 +88,7 @@ const STYLES = `
 .lf-waves path { fill: none; stroke: var(--lf-silk); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .lf-grain { position: absolute; inset: 0; opacity: var(--lf-grain, 0.06);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .lf-vignette { position: absolute; inset: 0;
   background: radial-gradient(ellipse at 50% 40%, transparent 35%, var(--lf-bg) 100%); }
 
@@ -114,7 +114,6 @@ const STYLES = `
   transition: color 0.4s ease, border-color 0.4s ease, transform 0.5s var(--lf-ease), background-color 0.4s ease; }
 .lf-social:hover, .lf-social:focus-visible { color: var(--lf-accent); border-color: var(--lf-accent); transform: translateY(-4px); outline: none; }
 `;
-
 const WAVE_PATHS: [string, string][] = [
   ["wave-1", "M0 200 C300 100 900 300 1200 200 C1500 100 2100 300 2400 200"],
   ["wave-2", "M0 220 C250 330 950 90 1200 220 C1450 330 2150 90 2400 220"],
@@ -172,6 +171,32 @@ export default function Footer() {
   const statementWords = f.statement.split(" ");
   const accentWords = f.statementAccent.split(" ");
 
+  const renderSocialList = (extraClass = "") => (
+    <ul
+      className={`flex flex-wrap items-center gap-3 ${extraClass}`}
+      aria-label={f.followUs}
+    >
+      {SOCIAL_LINKS.map(({ id, label, labelFa, href }) => {
+        const Icon = SOCIAL_ICONS[id];
+        const name = lang === "fa" ? labelFa : label;
+        return (
+          <li key={id}>
+            <a
+              href={href}
+              aria-label={`${f.center} — ${name}`}
+              title={name}
+              className="lf-social"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon size={18} strokeWidth={1.5} />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <footer
@@ -209,38 +234,16 @@ export default function Footer() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, ease: EASE }}
-              className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3"
+              className="flex items-center gap-4"
             >
-              <div className="flex items-center gap-4">
-                <Image
-                  src="/images/logo-132.webp"
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 object-contain"
-                />
-                <span className="lf-label">{f.center}</span>
-              </div>
-
-              <div className="lf-devs font-body text-sm leading-snug" dir="ltr">
-                <p className="lf-text">{f.madeBy}</p>
-                <ol className="mt-0.5 space-y-0.5">
-                  {DEV_CREDITS.map((dev, i) => (
-                    <li key={dev.name} className="lf-text">
-                      {i + 1}.{" "}
-                      <a
-                        href={dev.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="lf-link !py-0"
-                        style={{ color: "var(--lf-text)" }}
-                      >
-                        {dev.name}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              <Image
+                src="/images/logo-132.webp"
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 object-contain"
+              />
+              <span className="lf-label">{f.center}</span>
             </motion.div>
 
             <h2
@@ -312,8 +315,10 @@ export default function Footer() {
               <p className="lf-text max-w-[16rem] font-body text-[0.95rem] leading-relaxed">
                 {t.contact.addressLine1}
               </p>
+              <div className="mt-4 hidden lg:block">
+                {renderSocialList()}
+              </div>
             </motion.div>
-
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -336,11 +341,11 @@ export default function Footer() {
             </motion.div>
           </div>
 
-          <div className="lf-rule flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between">
+          <div className="lf-rule flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between">
             <p className="lf-text font-body text-sm">
               © {year} {f.center}. {f.rights}
             </p>
-            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+            <div className="flex flex-wrap items-center justify-between gap-6 sm:gap-8">
               <div
                 className="lf-devs font-body text-xs leading-snug sm:text-sm"
                 dir="ltr"
@@ -363,15 +368,15 @@ export default function Footer() {
                   ))}
                 </ol>
               </div>
-              <ul
-                className="flex flex-wrap items-center gap-3"
-                aria-label={f.followUs}
-              ></ul>
 
               <StarButton onClick={backToTop} className="font-body text-sm">
                 <ArrowUp size={16} strokeWidth={2} />
                 {f.backToTop}
               </StarButton>
+            </div>
+
+            <div className="flex justify-center pt-1 lg:hidden">
+              {renderSocialList("justify-center")}
             </div>
           </div>
         </div>
