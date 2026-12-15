@@ -1,10 +1,6 @@
 'use client';
 
-/**
- * Achievements gallery: a swipeable carousel (arrows, dots, autoplay, drag, keyboard).
- * Each card shows the picture on top and its title + description UNDER it (never over the picture).
- * There is no popup: pictures are not clickable. Content comes from Django admin > Gallery moments.
- */
+
 
 import Image from 'next/image';
 import { useReducedMotion } from 'framer-motion';

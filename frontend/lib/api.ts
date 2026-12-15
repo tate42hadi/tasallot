@@ -40,6 +40,7 @@ export const TEACHERS: Teacher[] = [
   { id: 6, full_name: 'M.Sarwar Frotan', full_nameFa: 'محمد سرور فروتن', specialty: 'Phonetics & File System', specialtyFa: ' سیستم آموزشی فایل', years_experience: 8, photo: TP + 'sarwar-frotan.webp' },
   { id: 7, full_name: 'Aref Akhlaqi', full_nameFa: 'عارف اخلاقی', specialty: 'Pronunciation & File System', specialtyFa: ' سیستم آموزشی فایل', years_experience: 6, photo: TP + 'aref-akhlaqi.webp' },
   { id: 8, full_name: 'M.Juma Ferasat', full_nameFa: 'محمد جمعه فراست', specialty: 'QuickBooks & Accounting', specialtyFa: 'QuickBooks و حسابداری', years_experience: 10, photo: TP + 'juma-ferasat.webp' },
+  { id: 9, full_name: 'Mahtab Ahmadi', full_nameFa: 'مهتاب احمدی', specialty: 'Grammar & File System', specialtyFa: 'گرامر و سیستم آموزشی فایل', years_experience: 4, photo: TP + 'mahtab-ahmadi.webp' },
   { id: 17, full_name: 'Ali Yaqubi', full_nameFa: 'علی یعقوبی', specialty: 'TOEFL & Doulingo Expert', specialtyFa: 'تافل و دولینگو', years_experience: 12 , photo: TP + 'ali-yaqubi.webp' },
   { id: 11, full_name: 'Arezo Karimi', full_nameFa: 'آرزو کریمی', specialty: 'Secretary & Office Applications', specialtyFa: 'منشی‌گری و برنامه‌های اداری', years_experience: 7, photo: TP + 'arezo-karimi.webp' },
   { id: 12, full_name: 'Fatima Ghulami', full_nameFa: 'فاطمه غلامی', specialty: 'Fluency & File System', specialtyFa: 'سیستم آموزشی فایل', years_experience: 6, photo: TP + 'fatima-ghulami.webp' },
@@ -47,7 +48,6 @@ export const TEACHERS: Teacher[] = [
   { id: 14, full_name: 'Fereshta Etemadi', full_nameFa: 'فرشته اعتمادی', specialty: 'Phonetics & File System', specialtyFa: ' سیستم آموزشی فایل', years_experience: 4, photo: TP + 'fereshta-etemadi.webp' },
   { id: 15, full_name: 'Khadija Hussaini', full_nameFa: 'خدیجه حسینی', specialty: 'Speaking & File System', specialtyFa: ' سیستم آموزشی فایل', years_experience: 6, photo: TP + 'khadija-hussaini.webp' },
   { id: 16, full_name: 'Zahra Ebrahimi', full_nameFa: 'زهرا ابراهیمی', specialty: 'Fluency & File System', specialtyFa: 'سیستم آموزشی فایل', years_experience: 8, photo: TP + 'zahra-ebrahimi.webp' },
-  { id: 9, full_name: 'Mahtab Ahmadi', full_nameFa: 'مهتاب احمدی', specialty: 'Grammar & File System', specialtyFa: 'گرامر و سیستم آموزشی فایل', years_experience: 4, photo: TP + 'mahtab-ahmadi.webp' },
 ];
 
 export const CENTER_STATS = {
