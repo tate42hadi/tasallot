@@ -1,12 +1,5 @@
 'use client';
 
-/**
- * BestStudentCard — same glass card as TeacherCard (aurora glow, spring motion, 1px gradient ring),
- * with the student's department / class / time as pills. `featured` cards get a gold accent
- * and a "Top Performer" star badge. The photo goes through ProfileImage, so every photo is
- * framed identically (fixed square, object-cover object-top, no stretching).
- */
-
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -19,7 +12,7 @@ const ENTRANCE_SPRING: Transition = { type: 'spring', stiffness: 100, damping: 2
 const HOVER_SPRING: Transition = { type: 'spring', stiffness: 300, damping: 25 };
 const TAP_SPRING: Transition = { type: 'spring', stiffness: 500, damping: 30 };
 
-const ORANGE = '#FF5500'; // brand orange (toxic-500)
+const ORANGE = '#FF5500';
 const GOLD = '#F5B301';
 const COUNTER = '#3A57C9';
 

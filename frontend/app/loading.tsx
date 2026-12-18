@@ -1,6 +1,5 @@
 import { PageSkeleton, PageBody, Skeleton, SpotlightSkeleton } from '@/components/site/Skeletons';
 
-/** Home page while its JavaScript loads: hero + stats + teacher spotlight. */
 export default function Loading() {
   return (
     <PageSkeleton home>

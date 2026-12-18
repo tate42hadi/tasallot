@@ -5,7 +5,6 @@ import { useLang } from '@/lib/language-context';
 import PageHero from '@/components/site/PageHero';
 import { Reveal } from '@/components/site/Reveal';
 import AchievementsSwiper from '@/components/site/AchievementsSwiper';
-import GallerySwiper from '@/components/site/GallerySwiper';
 import { TimelineSkeleton } from '@/components/site/Skeletons';
 import { pickLang, useSiteMedia } from '@/lib/cms';
 
@@ -18,10 +17,6 @@ export default function AchievementsView() {
     lang === 'fa'
       ? new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(year)
       : String(year);
-
-  const words = a.title.split(' ');
-  const titleTail = words.pop() ?? '';
-  const titleHead = words.join(' ');
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -84,27 +79,6 @@ export default function AchievementsView() {
           ))}
         </ol>
         )}
-      </section>
-
-      <section
-        aria-labelledby="ach-gallery-title"
-        className="border-t border-tint-200 py-12 sm:py-16 lg:py-24"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-20">
-          <Reveal className="mb-10 text-center sm:mb-14">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-toxic-500">{a.galleryLabel}</p>
-            <h2
-              id="ach-gallery-title"
-              className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl"
-            >
-              {a.galleryTitle}
-            </h2>
-          </Reveal>
-
-          <Reveal className="w-full">
-            <GallerySwiper />
-          </Reveal>
-        </div>
       </section>
     </div>
   );

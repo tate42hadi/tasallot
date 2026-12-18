@@ -225,80 +225,7 @@
       }
     }
   ],
-  "cards": [
-    {
-      "id": "c-graduation",
-      "image": "/images/gallery/graduation-1.webp",
-      "title": {
-        "en": "First Graduation Ceremony",
-        "fa": "نخستین مراسم فارغ‌التحصیلی"
-      },
-      "description": {
-        "en": "Our first graduation ceremony brought students, families and teachers together in one room. Learners who started with the basics received their certificates and shared what they had achieved. It was the day the center saw its mission turn into real results.",
-        "fa": "نخستین مراسم فارغ‌التحصیلی ما دانش‌آموزان، خانواده‌ها و استادان را در یک جا گرد هم آورد. کسانی که از مبانی شروع کرده بودند گواهینامه‌های خود را گرفتند و از دستاوردهایشان گفتند. این روزی بود که رسالت مرکز به نتیجه‌ای واقعی تبدیل شد."
-      }
-    },
-    {
-      "id": "c-classroom",
-      "image": "/images/gallery/class.webp",
-      "title": {
-        "en": "Learning Together in Class",
-        "fa": "یادگیری گروهی در کلاس"
-      },
-      "description": {
-        "en": "Small, active classes are the heart of Tasallot. Teachers explain, students ask questions, and everyone practises together. This friendly style helps learners speak, think and solve problems with confidence, whether they study languages or computer skills.",
-        "fa": "کلاس‌های کوچک و فعال قلب تسلط هستند. استادان توضیح می‌دهند، دانش‌آموزان پرسش می‌کنند و همه با هم تمرین می‌کنند. این روش صمیمی کمک می‌کند زبان‌آموزان و هنرجویان با اعتمادبه‌نفس صحبت کنند، فکر کنند و مسئله حل کنند."
-      }
-    },
-    {
-      "id": "c-certificates",
-      "image": "/images/gallery/graduation-2.webp",
-      "title": {
-        "en": "Certificates for Our Graduates",
-        "fa": "گواهینامه برای فارغ‌التحصیلان"
-      },
-      "description": {
-        "en": "Every learner who completes a course leaves with a certificate and real, practical skills. These certificates help our graduates continue their studies, apply for jobs and show others the work they have put in.",
-        "fa": "هر کسی که یک دوره را به پایان می‌رساند، با گواهینامه و مهارت‌های عملی و واقعی از مرکز می‌رود. این گواهینامه‌ها به فارغ‌التحصیلان کمک می‌کند تحصیل خود را ادامه دهند، برای کار درخواست بدهند و تلاش خود را نشان بدهند."
-      }
-    },
-    {
-      "id": "c-computer",
-      "image": "/images/gallery/class.webp",
-      "title": {
-        "en": "Computer Skills Workshop",
-        "fa": "کارگاه مهارت‌های کامپیوتری"
-      },
-      "description": {
-        "en": "Our computer workshops move step by step from the basics to tools like Word and Excel, and on to programming and website design. Learners practise on real tasks so they can use their new skills at school, at work and in everyday life.",
-        "fa": "کارگاه‌های کامپیوتری ما گام‌به‌گام از مبانی تا ابزارهایی مثل ورد و اکسل و سپس برنامه‌نویسی و طراحی وب پیش می‌روند. هنرجویان روی کارهای واقعی تمرین می‌کنند تا مهارت‌هایشان را در مدرسه، محل کار و زندگی روزمره به‌کار ببرند."
-      }
-    },
-    {
-      "id": "c-language",
-      "image": "/images/gallery/graduation-1.webp",
-      "title": {
-        "en": "English and German Language Days",
-        "fa": "روزهای زبان انگلیسی و آلمانی"
-      },
-      "description": {
-        "en": "Language days let students use English and German outside the textbook. They speak with classmates, listen to teachers and try new words in real conversations. These days build the confidence that learners need to communicate clearly.",
-        "fa": "روزهای زبان به دانش‌آموزان فرصت می‌دهد انگلیسی و آلمانی را بیرون از کتاب به‌کار ببرند. آن‌ها با هم‌کلاسی‌ها گفت‌وگو می‌کنند، به استادان گوش می‌دهند و واژه‌های تازه را در گفت‌وگوی واقعی امتحان می‌کنند. این روزها اعتمادبه‌نفس لازم برای ارتباط روشن را می‌سازند."
-      }
-    },
-    {
-      "id": "c-success",
-      "image": "/images/gallery/graduation-2.webp",
-      "title": {
-        "en": "Student Success Stories",
-        "fa": "داستان‌های موفقیت دانش‌آموزان"
-      },
-      "description": {
-        "en": "Behind every certificate is a learner who kept going. Many of our students have moved on to university, new jobs and new opportunities. Their progress is the best proof of our values: quality, innovation and responsibility.",
-        "fa": "پشت هر گواهینامه، یادگیرنده‌ای است که ادامه داد. بسیاری از دانش‌آموزان ما به دانشگاه، شغل‌های تازه و فرصت‌های نو رسیده‌اند. پیشرفت آن‌ها بهترین گواه ارزش‌های ماست: کیفیت، نوآوری و مسئولیت‌پذیری."
-      }
-    }
-  ],
+  
   "slides": [
     {
       "id": "s-ceremony",
@@ -335,38 +262,6 @@
         "en": "Small, active classes where students practise together every day.",
         "fa": "کلاس‌های کوچک و فعال که دانش‌آموزان هر روز با هم تمرین می‌کنند."
       }
-    }
-  ],
-  "fields": [
-    {
-      "en": [
-        "English",
-        "English language courses that prepare learners for the job market and for further academic paths."
-      ],
-      "fa": [
-        "انگلیسی",
-        "دوره‌های زبان انگلیسی برای آماده‌سازی فراگیران جهت ورود به بازار کار و ادامه مسیرهای علمی."
-      ]
-    },
-    {
-      "en": [
-        "Computer",
-        "Computer science, programming, website design and development, and accounting."
-      ],
-      "fa": [
-        "کامپیوتر",
-        "علوم کامپیوتر، برنامه‌نویسی، طراحی و توسعه وب‌سایت و حسابداری."
-      ]
-    },
-    {
-      "en": [
-        "German",
-        "German language courses that prepare learners for work and for further study."
-      ],
-      "fa": [
-        "آلمانی",
-        "دوره‌های زبان آلمانی برای آماده‌سازی فراگیران جهت کار و ادامه تحصیل."
-      ]
     }
   ]
 }

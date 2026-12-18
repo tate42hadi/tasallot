@@ -88,7 +88,7 @@ export default function ContactView() {
               <div className="mt-6 aspect-[4/3] w-full overflow-hidden border border-slate-200 bg-tint-100 sm:aspect-[16/10]">
                 <iframe
                   title={t.contact.mapTitle}
-                  src="https://google.com"
+                  src="https://www.google.com/maps?q=Jebraeel+Bahar+Zendegi+Square+Herat&output=embed"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   allowFullScreen
@@ -98,7 +98,7 @@ export default function ContactView() {
             </div>
 
             <a
-              href="https://google.com"
+              href="https://www.google.com/maps/search/?api=1&query=Jebraeel+Bahar+Zendegi+Square+Herat"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-toxic-600 underline-offset-4 hover:underline dark:text-toxic-400"

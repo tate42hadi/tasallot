@@ -1,13 +1,10 @@
 import { notFound } from 'next/navigation';
 import AvailableClassesView from '@/app/_views/AvailableClassesView';
 import { JsonLd } from '@/components/site/JsonLd';
-import { CLASSES, getCourseBySlug } from '@/lib/api';
+import { fetchCourseCards } from '@/lib/course-cards';
 import { DEPARTMENTS, isDepartment, type Department } from '@/lib/class-sessions';
 import { breadcrumbSchema, buildMetadata, courseSchema } from '@/lib/seo';
 
-export const dynamicParams = false;
-
-/** Department pages show EVERY available class of the department (/classes/german/available, ...). */
 const DEPARTMENT_INFO: Record<Department, { title: string; description: string }> = {
   english: {
     title: 'English',
@@ -23,11 +20,12 @@ const DEPARTMENT_INFO: Record<Department, { title: string; description: string }
   },
 };
 
-export function generateStaticParams() {
-  return [...DEPARTMENTS.map((slug) => ({ slug })), ...CLASSES.map((course) => ({ slug: course.slug }))];
+export async function generateStaticParams() {
+  const cards = await fetchCourseCards();
+  return [...DEPARTMENTS.map((slug) => ({ slug })), ...cards.map((course) => ({ slug: course.slug }))];
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: { slug: string } }) {
   if (isDepartment(params.slug)) {
     const info = DEPARTMENT_INFO[params.slug];
     return buildMetadata({
@@ -36,7 +34,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
       path: `/classes/${params.slug}/available`,
     });
   }
-  const course = getCourseBySlug(params.slug);
+  const course = (await fetchCourseCards()).find((card) => card.slug === params.slug);
   if (!course) return {};
   return buildMetadata({
     title: `${course.title} Classes in Herat: Schedule and Availability`,
@@ -45,7 +43,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   });
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
+export default async function Page({ params }: { params: { slug: string } }) {
   if (isDepartment(params.slug)) {
     const info = DEPARTMENT_INFO[params.slug];
     const path = `/classes/${params.slug}/available`;
@@ -58,12 +56,12 @@ export default function Page({ params }: { params: { slug: string } }) {
             { name: `${info.title} classes`, path },
           ])}
         />
-        <AvailableClassesView slug={params.slug} />
+        <AvailableClassesView slug={params.slug} course={null} />
       </>
     );
   }
 
-  const course = getCourseBySlug(params.slug);
+  const course = (await fetchCourseCards()).find((card) => card.slug === params.slug);
   if (!course) notFound();
   const path = `/classes/${course.slug}/available`;
   return (
@@ -79,11 +77,11 @@ export default function Page({ params }: { params: { slug: string } }) {
             name: course.title,
             description: course.description,
             path,
-            instructor: course.instructor || undefined,
+            instructor: course.teacher?.name,
           }),
         ]}
       />
-      <AvailableClassesView slug={course.slug} />
+      <AvailableClassesView slug={course.slug} course={course} />
     </>
   );
 }

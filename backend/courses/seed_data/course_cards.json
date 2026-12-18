@@ -1,0 +1,223 @@
+[
+  {
+    "slug": "american-english-file-system",
+    "category": "english",
+    "title": "American English File System",
+    "title_fa": "سیستم آموزشی فایل",
+    "description": "Strengthen your real-world communication with a balanced mix of grammar, vocabulary, pronunciation and active speaking practice.",
+    "description_fa": "با بهره‌گیری از ترکیبی مؤثر شامل دستور زبان، واژگان، تلفظ و تمرین فعالِ صحبت کردن، مهارت‌های ارتباطی خود را در دنیای واقعی تقویت کنید.",
+    "level": "Intermediate",
+    "duration": "8 weeks",
+    "duration_fa": "۸ هفته",
+    "class_names": [
+      "File Starter",
+      "File 1",
+      "File 2",
+      "File 3",
+      "File 4",
+      "File 5"
+    ],
+    "image": "american-english-file-system.webp",
+    "image_position": "center top",
+    "teacher": "",
+    "order": 10
+  },
+  {
+    "slug": "speaking",
+    "category": "english",
+    "title": "Speaking",
+    "title_fa": "صحبت کردن",
+    "description": "Speak without hesitation. These classes focus on real communication and help you think fast and express yourself clearly. There are three levels: Intermediate, Upper-Intermediate and Advanced.",
+    "description_fa": "بدون هیچ مکثی صحبت کنید! کلاس‌های ما بر ارتباط واقعی تمرکز دارند و به شما کمک می‌کنند سریع فکر کنید و افکارتان را به‌وضوح بیان کنید. این دوره در سه سطح برگزار می‌شود: متوسط، بالاتر از متوسط و پیشرفته.",
+    "level": "Upper-Intermediate",
+    "duration": "6 weeks",
+    "duration_fa": "۶ هفته",
+    "class_names": [
+      "Intermediate Speaking",
+      "Advanced Speaking"
+    ],
+    "image": "speaking.webp",
+    "image_position": "center",
+    "teacher": "",
+    "order": 20
+  },
+  {
+    "slug": "toefl-prep",
+    "category": "english",
+    "title": "TOEFL Prep",
+    "title_fa": "آمادگی تافل",
+    "description": "Prepare for all four sections of the exam (Reading, Listening, Speaking and Writing) with proven test-taking strategies and experienced teachers, and aim for a high score.",
+    "description_fa": "با روش‌های اثبات‌شده تست‌زنی و با کمک اساتید مجرب، برای هر چهار بخش آزمون یعنی Reading، Listening، Speaking و Writing آماده شوید و به نمره بالا برسید.",
+    "level": "Advanced",
+    "duration": "12 weeks",
+    "duration_fa": "۱۲ هفته",
+    "class_names": [
+      "Toefl Prep"
+    ],
+    "image": "toefl-prep.webp",
+    "image_position": "center",
+    "teacher": "",
+    "order": 30
+  },
+  {
+    "slug": "duolingo",
+    "category": "english",
+    "title": "Duolingo",
+    "title_fa": "دولینگو",
+    "description": "Prepare for the Duolingo English Test with teachers who have more than 8 years of experience, and reach the score you need.",
+    "description_fa": "در آزمون بین‌المللی دولینگو، با راهنمایی اساتیدی که بیش از ۸ سال تجربه کاری دارند، به نمره دلخواه خود برسید.",
+    "level": "Advanced",
+    "duration": "8 weeks",
+    "duration_fa": "۸ هفته",
+    "class_names": [
+      "Duolingo"
+    ],
+    "image": "duolingo.webp",
+    "image_position": "center",
+    "teacher": "",
+    "order": 40
+  },
+  {
+    "slug": "tasallot-friday-competition-tfc",
+    "category": "english",
+    "title": "Tasallot Friday Competition (TFC)",
+    "title_fa": "مسابقات زمستانی تسلط",
+    "description": "Join the annual Tasallot Friday Competition, held every winter. Build your English through teamwork, imitation challenges, speeches and lively debates.",
+    "description_fa": "در مسابقه زمستانی تسلط، در دوره ویژه روزهای جمعه، شرکت کنید و از طریق کار گروهی، ایمیتیشن، سخنرانی و بحث‌های پرشور، زبان انگلیسی خود را تقویت کنید.",
+    "level": "Intermediate",
+    "duration": "Every winter, on Fridays",
+    "duration_fa": "هر زمستان، روزهای جمعه",
+    "class_names": [],
+    "image": "",
+    "image_position": "center",
+    "teacher": "",
+    "order": 50
+  },
+  {
+    "slug": "python-programming",
+    "category": "computer",
+    "title": "Python Programming",
+    "title_fa": "برنامه‌نویسی پایتون",
+    "description": "Learn the basics of programming with Python: variables, loops, functions and data structures.",
+    "description_fa": "مبانی برنامه‌نویسی با پایتون را بیاموزید: متغیرها، حلقه‌ها، توابع و ساختارهای داده.",
+    "level": "Beginner",
+    "duration": "12 weeks",
+    "duration_fa": "۱۲ هفته",
+    "class_names": [
+      "Python"
+    ],
+    "image": "python-programming.webp",
+    "image_position": "center",
+    "teacher": "",
+    "order": 60
+  },
+  {
+    "slug": "web-development",
+    "category": "computer",
+    "title": "Web Development",
+    "title_fa": "توسعه وب",
+    "description": "Build modern websites with CSS, React and JavaScript: sites that work well, have an interactive design and follow SEO best practices.",
+    "description_fa": "با استفاده از ابزارها و زبان‌های مدرن CSS، React و JavaScript، وب‌سایت‌هایی بسازید که کارکرد مناسب و طراحی تعاملی دارند و با قوانین سئو (SEO) نیز سازگارند.",
+    "level": "Intermediate",
+    "duration": "30 weeks",
+    "duration_fa": "۳۰ هفته",
+    "class_names": [
+      "Web Designing"
+    ],
+    "image": "web-development.webp",
+    "image_position": "center",
+    "teacher": "",
+    "order": 70
+  },
+  {
+    "slug": "quickbooks",
+    "category": "computer",
+    "title": "QuickBooks",
+    "title_fa": "QuickBooks",
+    "description": "Learn QuickBooks step by step: manage business finances, track expenses and handle invoices. A practical course that prepares you for accounting work.",
+    "description_fa": "QuickBooks را گام‌به‌گام بیاموزید: مدیریت امور مالی کسب‌وکار، ثبت هزینه‌ها و صدور و پیگیری فاکتورها. دوره‌ای کاربردی که شما را برای کار حسابداری آماده می‌کند.",
+    "level": "Beginner",
+    "duration": "6 weeks",
+    "duration_fa": "۶ هفته",
+    "class_names": [],
+    "image": "quickbooks.webp",
+    "image_position": "center",
+    "teacher": "M.Juma Ferasat",
+    "order": 80
+  },
+  {
+    "slug": "icdl",
+    "category": "computer",
+    "title": "ICDL",
+    "title_fa": "آی‌سی‌دی‌ال",
+    "description": "Learn the essential computer skills covered by ICDL: Word, Excel, PowerPoint, typing and online safety.",
+    "description_fa": "مهارت‌های ضروری کامپیوتر را در دوره ICDL بیاموزید: کار با Word، Excel، PowerPoint، تایپ و اصول ایمنی در فضای آنلاین.",
+    "level": "Beginner",
+    "duration": "8 weeks",
+    "duration_fa": "۸ هفته",
+    "class_names": [
+      "ICDL"
+    ],
+    "image": "icdl.webp",
+    "image_position": "center",
+    "teacher": "Ali Hossaini",
+    "order": 90
+  },
+  {
+    "slug": "german-beginner",
+    "category": "german",
+    "title": "German Beginner",
+    "title_fa": "آلمانی مبتدی",
+    "description": "Start learning German from scratch. Practice basic speaking, useful vocabulary and everyday conversations in a friendly beginner class.",
+    "description_fa": "زبان آلمانی را از صفر شروع کنید. در دوره دوستانه ما برای سطح مبتدی، مکالمه‌های پایه، لغات کاربردی و گفتگوهای روزمره را از همان ابتدا تمرین کنید.",
+    "level": "Beginner",
+    "duration": "14 weeks",
+    "duration_fa": "۱۴ هفته",
+    "class_names": [
+      "A1",
+      "A2"
+    ],
+    "image": "",
+    "image_position": "center",
+    "teacher": "Abdul Manan Mosavi",
+    "order": 100
+  },
+  {
+    "slug": "german-intermediate",
+    "category": "german",
+    "title": "German Intermediate",
+    "title_fa": "آلمانی متوسط",
+    "description": "Take your German to the next level. Expand your vocabulary, get comfortable with the tenses and speak more fluently in everyday conversations.",
+    "description_fa": "زبان آلمانی خود را ارتقا دهید. در کلاس‌های صمیمی سطح متوسط، دایره لغات خود را گسترش دهید، بر زمان‌های فعل مسلط شوید و در گفتگوهای روزمره روان‌تر صحبت کنید.",
+    "level": "Intermediate",
+    "duration": "14 weeks",
+    "duration_fa": "۱۴ هفته",
+    "class_names": [
+      "B1",
+      "B2"
+    ],
+    "image": "",
+    "image_position": "center",
+    "teacher": "Abdul Manan Mosavi",
+    "order": 110
+  },
+  {
+    "slug": "german-advanced",
+    "category": "german",
+    "title": "German Advanced",
+    "title_fa": "آلمانی پیشرفته",
+    "description": "Perfect your grammar, learn advanced vocabulary and take part in high-level discussions led by our teachers.",
+    "description_fa": "دستور زبان خود را کامل کنید، واژگان پیشرفته را بیاموزید و در بحث‌هایی در سطح بالا که با راهنمایی اساتید ما برگزار می‌شود شرکت کنید.",
+    "level": "Advanced",
+    "duration": "15 weeks",
+    "duration_fa": "۱۵ هفته",
+    "class_names": [
+      "C1",
+      "C2"
+    ],
+    "image": "",
+    "image_position": "center",
+    "teacher": "Abdul Manan Mosavi",
+    "order": 120
+  }
+]

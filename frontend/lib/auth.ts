@@ -1,7 +1,3 @@
-/**
- * Website accounts (Django: /api/auth/register/, /api/auth/login/, /api/auth/logout/, /api/auth/me/).
- * The login token is kept in localStorage so the visitor stays logged in after a refresh.
- */
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 const STORAGE_KEY = 'tasallot-auth';
@@ -23,7 +19,6 @@ export interface Session {
   user: AuthUser;
 }
 
-/** status 0 = the server could not be reached. `fields` holds per-field messages from Django. */
 export class AuthApiError extends Error {
   status: number;
   detail: string;
@@ -37,13 +32,11 @@ export class AuthApiError extends Error {
   }
 }
 
-/** A real account always has a numeric id and a non-empty username. Anything else is an empty / ghost user. */
 export function isValidUser(user: unknown): user is AuthUser {
   const u = user as Partial<AuthUser> | null | undefined;
   return !!u && typeof u.id === 'number' && typeof u.username === 'string' && u.username.trim().length > 0;
 }
 
-/** Only these statuses mean "the server rejected this login". Network errors and 5xx must NOT log the visitor out. */
 export const isRejection = (error: unknown): boolean =>
   error instanceof AuthApiError && (error.status === 401 || error.status === 403);
 
@@ -64,7 +57,7 @@ async function request<T>(path: string, init: { method: string; body?: unknown; 
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new AuthApiError(0); // server down, offline or timed out
+    throw new AuthApiError(0);
   } finally {
     clearTimeout(timer);
   }
@@ -95,12 +88,10 @@ export const loginUser = async (username: string, password: string) => {
 
 export const fetchMe = async (token: string) => {
   const data = await request<{ user: AuthUser }>('/api/auth/me/', { method: 'GET', token });
-  // A 200 with an empty user is not a login: treat it exactly like a rejected token.
   if (!isValidUser(data?.user)) throw new AuthApiError(401, 'Invalid session.');
   return data;
 };
 
-/** Works without a token on purpose, so logging out still succeeds when the saved token is already invalid. */
 export const logoutUser = (token?: string) =>
   request<{ detail: string }>('/api/auth/logout/', { method: 'POST', token });
 
@@ -111,7 +102,6 @@ export const fetchSession = async () => {
 };
 export const getAdminUrl = (token: string) => request<{ url: string }>('/api/auth/admin-ticket/', { method: 'POST', token });
 
-// --- saved session ---------------------------------------------------------------------------------------------
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 10;
 
 function readCookie(): string | null {
@@ -138,7 +128,7 @@ export function loadSession(): Session | null {
   }
   if (fromStorage) return fromStorage;
   const fromCookie = parseSession(readCookie());
-  if (fromCookie) saveSession(fromCookie); // restore the main copy
+  if (fromCookie) saveSession(fromCookie);
   return fromCookie;
 }
 
@@ -168,9 +158,6 @@ export function clearSession(): void {
   document.cookie = `${STORAGE_KEY}=; path=/; max-age=0; SameSite=Lax`;
 }
 
-// --- logout that could not reach the server ------------------------------------------------------------------------
-// If the visitor logs out while Django is unreachable, the server session survives. We remember that, finish the
-// logout on the next visit, and do not silently log them back in from the leftover session in the meantime.
 export const markLogoutPending = (): void => {
   try {
     window.localStorage.setItem(LOGOUT_PENDING_KEY, '1');

@@ -1,11 +1,3 @@
-"""
-Login tokens WITHOUT the `rest_framework.authtoken` app (so there is no "Auth Tokens" table or admin page).
-
-The token is a signed string (Django's `signing`) holding the user id. Nothing is stored in the database:
-  * it expires after TOKEN_MAX_AGE seconds (30 days),
-  * it stops working if the user is deactivated or changes / is given a new password,
-  * the website still sends it as   Authorization: Token <token>   exactly like before.
-"""
 import hashlib
 
 from django.contrib.auth import get_user_model
@@ -19,7 +11,6 @@ KEYWORD = 'Token'
 
 
 def _fingerprint(user):
-    """Changes whenever the password hash changes, which invalidates every older token of that user."""
     return hashlib.sha256(user.password.encode()).hexdigest()[:16]
 
 
@@ -38,7 +29,7 @@ class SignedTokenAuthentication(BaseAuthentication):
             raise exceptions.AuthenticationFailed('Invalid token header.')
         try:
             data = signing.loads(parts[1].decode(), salt=TOKEN_SALT, max_age=TOKEN_MAX_AGE)
-        except (signing.BadSignature, UnicodeDecodeError):  # also covers SignatureExpired
+        except (signing.BadSignature, UnicodeDecodeError):
             raise exceptions.AuthenticationFailed('Invalid or expired token.')
 
         user = get_user_model().objects.filter(pk=data.get('uid'), is_active=True).first()

@@ -7,8 +7,6 @@ import {
   Users,
   Award,
   GraduationCap,
-  Code,
-  Globe,
   UsersRound,
   Presentation,
   Languages,
@@ -17,29 +15,23 @@ import {
 import { CTAButton } from '@/components/site/CTAButton';
 import { FarsiMarquee } from '@/components/site/FarsiMarquee';
 import { CountUp } from '@/components/site/CountUp';
-import { Reveal, edgeSide } from '@/components/site/Reveal';
+import { Reveal } from '@/components/site/Reveal';
 import { useLang } from '@/lib/language-context';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CENTER_STATS } from '@/lib/api';
-import type { CSSProperties } from 'react';
-import { SECTION_FALLBACK_IMAGE, pickLang, spotlightOf, useSiteMedia, useTeachers, usePageHero } from '@/lib/cms';
-import { FieldsSkeleton, HeroLoadingOverlay, SpotlightSkeleton } from '@/components/site/Skeletons';
+import { spotlightOf, useTeachers, usePageHero } from '@/lib/cms';
+import { HeroLoadingOverlay, SpotlightSkeleton } from '@/components/site/Skeletons';
 import ProfileImage from '@/components/site/ProfileImage';
 import AchievementsSwiper from '@/components/site/AchievementsSwiper';
 import HeroBackdrop from '@/components/site/HeroBackdrop';
-import CardBackdrop from '@/components/site/CardBackdrop';
-import { FIELD_CARD_IMAGES, getCardImage } from '@/lib/card-images';
 
 export default function HomeView() {
   const { t, lang: locale } = useLang();
 
   const hero = usePageHero('home');
   const { teachers, loading: teachersLoading } = useTeachers();
-  const fieldsMain = useSiteMedia('fields_main');
-  const fieldItems = useSiteMedia('fields');
 
-  // The Home spotlight is managed in Django admin > Teachers ("Show on home" + "Home order").
   const spotlightTeachers = spotlightOf(teachers);
   const CENTER_INDEX = Math.floor(spotlightTeachers.length / 2);
 
@@ -55,14 +47,6 @@ export default function HomeView() {
     { title: t.home.feature2Title, description: t.home.feature2Desc },
     { title: t.home.feature3Title, description: t.home.feature3Desc },
   ];
-
-  const FIELD_STYLE: Record<string, { icon: typeof GraduationCap; color: string }> = {
-    english: { icon: GraduationCap, color: 'text-toxic-500' },
-    computer: { icon: Code, color: 'text-azure' },
-    german: { icon: Globe, color: 'text-emerald-600' },
-  };
-  const fieldsImage = fieldsMain.loading ? undefined : (fieldsMain.items[0]?.image ?? SECTION_FALLBACK_IMAGE.fields_main);
-  const fieldsStyle = (fieldsImage ? { ['--fields-img' as string]: `url("${fieldsImage}")` } : {}) as CSSProperties;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -100,7 +84,6 @@ export default function HomeView() {
                     transition={{ ease: [0.22, 1, 0.36, 1], delay: 0.4, duration: 0.6 }}
                     className="block text-[1.22em] leading-[1.02] text-slate-900"
                   >
-                    {/* the centre's name: bigger, and the double "ll" in orange (Dari has none, so it stays plain) */}
                     {t.home.heroLine1.split(/(ll)/i).map((part, i) =>
                       i % 2 === 1 ? (
                         <span key={i} className="text-toxic-500">
@@ -320,71 +303,6 @@ export default function HomeView() {
           <div className="mt-12 flex justify-center">
             <CTAButton href="/achievements">{t.home.achievementsButton}</CTAButton>
           </div>
-        </div>
-      </section>
-
-      <section style={fieldsStyle} className="fields-bg hero-dark relative py-24 lg:py-32">
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-20">
-          <Reveal className="mb-4 flex items-center gap-3">
-            <div className="h-px w-16 bg-toxic-500" />
-          </Reveal>
-          <h2 className="font-display text-4xl font-bold tracking-tight text-white lg:text-5xl">
-            {t.home.languagesTitle}
-          </h2>
-          <p className="mt-4 max-w-xl font-body text-white">
-            {t.home.languagesSubtitle}
-          </p>
-
-          {fieldItems.loading ? (
-            <div className="mt-16">
-              <FieldsSkeleton label={t.achievements.loading} />
-            </div>
-          ) : (
-            <div className="mt-16 grid gap-6 md:grid-cols-3">
-              {fieldItems.items.map((field, i) => {
-                const style = FIELD_STYLE[field.category ?? ''] ?? FIELD_STYLE.english;
-                const FieldIcon = style.icon;
-                const title = pickLang(field.title, locale);
-                const cardImage = getCardImage(FIELD_CARD_IMAGES[field.category ?? '']);
-                return (
-                  <Reveal
-                    key={field.id}
-                    from={edgeSide(i, fieldItems.items.length)}
-                    activate
-                    className={`group relative isolate overflow-hidden ${cardImage ? 'photo-card photo-card--dark' : ''} border border-white/15 border-t-4 border-t-toxic-500 bg-white/10 backdrop-blur-md transition-all duration-500 hover:border-toxic-400/60 hover:bg-white/20 hover:shadow-lg data-[active=true]:border-toxic-400/60 data-[active=true]:bg-white/20 data-[active=true]:shadow-lg`}
-                  >
-                    {cardImage && <CardBackdrop image={cardImage} tone="dark" />}
-                    {field.hasOwnImage && (
-                      <div className="relative aspect-[16/9] w-full overflow-hidden">
-                        <Image
-                          src={field.image}
-                          alt={pickLang(field.alt, locale) || title}
-                          fill
-                          sizes="(min-width: 768px) 33vw, 100vw"
-                          draggable={false}
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      </div>
-                    )}
-                    <div className="p-8">
-                      <div className="mb-6 flex items-center justify-between">
-                        <FieldIcon className={`${style.color} transition-transform duration-500 group-hover:scale-110 group-data-[active=true]:scale-110`} size={32} />
-                      </div>
-                      <h3 className="font-display text-2xl font-bold text-white">{title}</h3>
-                      <p className="mt-3 font-body text-sm text-white">{pickLang(field.caption, locale)}</p>
-                      <Link
-                        href={`/classes#${field.category || 'courses'}`}
-                        className="mt-6 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-toxic-400 hover:underline"
-                      >
-                        {t.home.exploreClasses}
-                        <ArrowDown size={12} className="-rotate-90" />
-                      </Link>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
-          )}
         </div>
       </section>
 

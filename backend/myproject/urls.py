@@ -8,6 +8,7 @@ from courses.views import (
     BestStudentListView,
     ClassItemListView,
     ContactMessageCreateView,
+    CourseCardListView,
     FeedbackMarkReadView,
     FeedbackView,
     PageHeroListView,
@@ -20,6 +21,7 @@ admin.site.site_url = os.environ.get('FRONTEND_URL', 'http://localhost:3000')
 urlpatterns = [
     path('t3ZcmY35xBQw8z/', admin.site.urls),
     path('api/classes/', ClassItemListView.as_view(), name='class-list'),
+    path('api/course-cards/', CourseCardListView.as_view(), name='course-card-list'),
     path('api/best-students/', BestStudentListView.as_view(), name='best-student-list'),
     path('api/contact/', ContactMessageCreateView.as_view(), name='contact-create'),
     path('api/feedback/', FeedbackView.as_view(), name='feedback'),

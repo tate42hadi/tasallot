@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CalendarX2, ChevronRight, Medal, RefreshCw } from 'lucide-react';
 import { useLang } from '@/lib/language-context';
-import { formatAfs, getCourseBySlug } from '@/lib/api';
+import { formatAfs } from '@/lib/api';
+import type { CourseCardData } from '@/lib/course-cards';
 import {
   ClassSession,
   Gender,
@@ -32,7 +33,7 @@ function useFormatters(lang: Language, t: TranslationDict) {
     const locale = localeFor(lang);
     const number = new Intl.NumberFormat(locale, { useGrouping: false });
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
-    const hour = new Intl.DateTimeFormat(locale, { hour: 'numeric' }); // hour only: "8 AM"
+    const hour = new Intl.DateTimeFormat(locale, { hour: 'numeric' });
     const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
     const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
     const separator = lang === 'fa' ? '، ' : ', ';
@@ -49,7 +50,6 @@ function useFormatters(lang: Language, t: TranslationDict) {
           .map((d) => weekday.format(new Date(2023, 0, 1 + d)))
           .join(separator),
       range: (start: number, end: number) => `${hourOf(start)} – ${hourOf(end)}`,
-      /** "3 mon & 4 days", "12 days" (under a month) or "2 mon" */
       duration: ({ months, days }: { months: number; days: number }) => {
         const parts: string[] = [];
         if (months > 0) parts.push(`${number.format(months)} ${s.unitMonth}`);
@@ -72,7 +72,6 @@ interface RowData {
   fee: string;
 }
 
-/** Running classes count down from today (it changes by itself every day); upcoming ones show their full length. */
 function buildRow(session: ClassSession, kind: Kind, today: Date, f: Formatters, feeOnRequest: string): RowData {
   const start = parseDate(session.startDate);
   const end = parseDate(session.endDate);
@@ -87,7 +86,6 @@ function buildRow(session: ClassSession, kind: Kind, today: Date, f: Formatters,
   };
 }
 
-/** Today's date; moves to the next day at midnight even if the page stays open. */
 function useToday() {
   const [today, setToday] = useState(startOfToday);
   useEffect(() => {
@@ -152,7 +150,7 @@ interface TableProps {
   f: Formatters;
 }
 
-function SessionTable({ kind, rows, courseTitle, t, lang, f }: TableProps) {
+function SessionTable({ kind, rows, courseTitle, t, f }: TableProps) {
   const incoming = kind === 'incoming';
   const heading = incoming ? t.sessions.incoming : t.sessions.ongoing;
   const empty = incoming ? t.sessions.emptyIncoming : t.sessions.emptyOngoing;
@@ -288,13 +286,12 @@ function SessionTable({ kind, rows, courseTitle, t, lang, f }: TableProps) {
   );
 }
 
-export default function AvailableClassesView({ slug }: { slug: string }) {
+export default function AvailableClassesView({ slug, course }: { slug: string; course: CourseCardData | null }) {
   const { t, lang } = useLang();
   const f = useFormatters(lang, t);
   const today = useToday();
   const hero = usePageHero('classes');
   const department = isDepartment(slug) ? slug : null;
-  const course = department ? null : getCourseBySlug(slug);
   const [state, setState] = useState<LoadState>('loading');
   const [sessions, setSessions] = useState<ClassSession[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
@@ -302,12 +299,12 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
   const load = useCallback(async () => {
     setState('loading');
     try {
-      setSessions(await fetchClassSessions(slug));
+      setSessions(await fetchClassSessions(slug, course?.classNames));
       setState('ready');
     } catch {
       setState('error');
     }
-  }, [slug]);
+  }, [slug, course]);
 
   useEffect(() => {
     load();
@@ -336,7 +333,6 @@ export default function AvailableClassesView({ slug }: { slug: string }) {
       ? course!.titleFa
       : course!.title;
   const intro = department ? t.sessions.deptDesc[department] : lang === 'fa' ? course!.descriptionFa : course!.description;
-  // "Available" = running or about to start. A department with none of those shows one friendly message.
   const hasAvailable = sessions.some((s) => getSessionStatus(s, today) !== 'ended');
   const departmentEmpty = state === 'ready' && department !== null && !hasAvailable;
   const filters: { id: Filter; label: string }[] = [

@@ -1,7 +1,5 @@
 'use client';
 
-
-
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentProps, ElementType, FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import Image from 'next/image';
@@ -19,9 +17,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_RE = /^[\w.@+-]{3,30}$/;
 const MOBILE_RE = /^\+?[0-9\s\-()]+$/;
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Small building blocks
-// ---------------------------------------------------------------------------------------------------------------------
 function Field({
   id,
   label,
@@ -123,9 +118,6 @@ function ActionButton({ primary = false, children, ...rest }: { primary?: boolea
   );
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Login
-// ---------------------------------------------------------------------------------------------------------------------
 function LoginForm({ t, titleId, notice, initialUsername, onSwitch, onDone }: { t: T; titleId: string; notice: string; initialUsername: string; onSwitch: () => void; onDone: () => void }) {
   const { signIn } = useAuth();
   const router = useRouter();
@@ -151,7 +143,7 @@ function LoginForm({ t, titleId, notice, initialUsername, onSwitch, onDone }: { 
     try {
       const session = await loginUser(username.trim(), password);
       signIn(session);
-      onDone(); // closes the modal
+      onDone();
       router.push('/');
     } catch (err) {
       const status = err instanceof AuthApiError ? err.status : -1;
@@ -233,9 +225,6 @@ function LoginForm({ t, titleId, notice, initialUsername, onSwitch, onDone }: { 
   );
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Sign up
-// ---------------------------------------------------------------------------------------------------------------------
 type SignUpFields = 'username' | 'email' | 'password' | 'mobile_number';
 
 function SignUpForm({ t, titleId, onSwitch, onRegistered }: { t: T; titleId: string; onSwitch: () => void; onRegistered: (username: string) => void }) {
@@ -280,7 +269,6 @@ function SignUpForm({ t, titleId, onSwitch, onRegistered }: { t: T; titleId: str
       onRegistered(values.username.trim());
     } catch (err) {
       if (err instanceof AuthApiError && err.status === 400 && Object.keys(err.fields).length) {
-        // Messages from Django ("This username is already taken.", password rules, ...) go under their field.
         const fields = err.fields;
         const mapped: Partial<Record<SignUpFields, string>> = {};
         (['username', 'email', 'password', 'mobile_number'] as SignUpFields[]).forEach((k) => {
@@ -344,9 +332,6 @@ function SignUpForm({ t, titleId, onSwitch, onRegistered }: { t: T; titleId: str
   );
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Modal
-// ---------------------------------------------------------------------------------------------------------------------
 export default function AuthModal() {
   const { t, lang } = useLang();
   const a = t.auth;
@@ -359,7 +344,6 @@ export default function AuthModal() {
   const [notice, setNotice] = useState('');
   const [prefill, setPrefill] = useState('');
 
-  // Escape closes; page scroll is locked while the modal is open; focus returns to the button on close.
   useEffect(() => {
     if (!modalOpen) return;
     lastFocus.current = document.activeElement as HTMLElement | null;
@@ -378,7 +362,6 @@ export default function AuthModal() {
     };
   }, [modalOpen, closeAuth]);
 
-  // Keep Tab inside the dialog.
   const trapTab = (e: ReactKeyboardEvent) => {
     if (e.key !== 'Tab' || !dialogRef.current) return;
     const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button, input, a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hasAttribute('disabled'));
@@ -441,7 +424,6 @@ export default function AuthModal() {
               <X size={20} aria-hidden="true" />
             </button>
 
-            {/* Brand panel (tablet and up) */}
             <aside className="relative hidden w-5/12 shrink-0 flex-col justify-between overflow-hidden bg-[#0b132b] p-8 text-white md:flex">
               <motion.div aria-hidden="true" animate={reduce ? undefined : { x: [0, 30, 0], y: [0, 24, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} className="absolute -start-16 -top-16 h-64 w-64 rounded-full bg-toxic-500/40 blur-3xl" />
               <motion.div aria-hidden="true" animate={reduce ? undefined : { x: [0, -30, 0], y: [0, -26, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} className="absolute -bottom-20 -end-16 h-72 w-72 rounded-full bg-azure/40 blur-3xl" />
@@ -463,7 +445,6 @@ export default function AuthModal() {
               </div>
             </aside>
 
-            {/* Forms */}
             <div className="relative flex-1 overflow-y-auto overflow-x-hidden p-6 pt-14 sm:p-10 md:pt-10">
               <div className="mx-auto flex min-h-full max-w-md flex-col justify-center">
                 <div className="mb-6 flex items-center gap-3 md:hidden">

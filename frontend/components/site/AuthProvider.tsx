@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * Login state for the whole site + the open/closed state of the Login / Sign Up modal.
- * Use `useAuth()` anywhere: { user, ready, openAuth('login' | 'signup'), signOut() }.
- */
-
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import AuthModal from '@/components/site/AuthModal';
@@ -28,7 +23,6 @@ export type AuthView = 'login' | 'signup';
 interface AuthContextValue {
   user: AuthUser | null;
   token: string | null;
-  /** false until the saved login has been read, so the navbar does not flash the wrong button */
   ready: boolean;
   modalOpen: boolean;
   modalView: AuthView;
@@ -53,13 +47,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalView, setModalView] = useState<AuthView>('login');
 
-  // Read the saved login once, then check with Django that the token is still valid.
   useEffect(() => {
-    let cancelled = false; // React StrictMode runs this effect twice in dev; only the live run may touch state
+    let cancelled = false;
 
     const adoptServerSession = async () => {
       if (isLogoutPending()) {
-        // An earlier logout never reached Django: finish it now instead of logging back in from the old session.
         try {
           await logoutUser();
           clearLogoutPending();
@@ -97,7 +89,6 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(async (error) => {
         if (cancelled) return;
-        // Only a rejected token logs the visitor out; a network problem or server error keeps them logged in.
         if (isRejection(error)) {
           clearSession();
           setSession(null);
@@ -126,7 +117,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
     setSession(null);
     try {
-      await logoutUser(); // ends the Django session too, even if the saved token was already invalid
+      await logoutUser();
     } catch {
       markLogoutPending();
     }

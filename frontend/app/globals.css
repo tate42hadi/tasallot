@@ -329,22 +329,6 @@ body {
   gap: 0.75rem;
 }
 
-/* The main picture comes from Django (Our Fields of Activity - main image) through --fields-img. */
-.fields-bg {
-  --fields-img: linear-gradient(135deg, #17265c 0%, #0b132b 100%);
-  background-image:
-    linear-gradient(180deg, rgba(11, 19, 43, 0.82), rgba(11, 19, 43, 0.88)),
-    var(--fields-img);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
-@media (hover: none) {
-  .fields-bg {
-    background-attachment: scroll;
-  }
-}
-
 :root {
   --ach-idle: 37 99 235;
   --ach-hover: 255 85 0;
@@ -365,7 +349,6 @@ body {
   background: rgb(var(--surface, 255 255 255));
   padding: 2rem 1.25rem;
   box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.18);
-  /* the big faded watermark icon sits inside the card (-z-10) and is clipped by its rounded corners */
   isolation: isolate;
   overflow: hidden;
   transition:
@@ -701,82 +684,6 @@ body {
   .ach-tl-item--media-end .ach-tl-media { grid-column: 3; margin-inline-start: 2rem; }
 }
 
-.ach-card {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-  border-radius: 1rem;
-  background: rgb(var(--slate-200));
-  box-shadow: 0 8px 24px -14px rgb(15 23 42 / 0.45);
-}
-.ach-card__hit {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.ach-card__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-.ach-card:hover .ach-card__img,
-.ach-card:focus-within .ach-card__img {
-  transform: scale(1.04);
-}
-.ach-card__panel {
-  position: absolute;
-  inset-inline: 0.75rem;
-  bottom: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  background-color: rgba(255, 255, 255, 0.5);
-  color: #0f172a;
-  pointer-events: none;}
-.ach-card__more {
-  pointer-events: auto;  display: inline-block;
-  margin-top: 0.25rem;
-  padding: 0.25rem 0;
-  min-height: 1.75rem;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #c2410c;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-.ach-card__more:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ach-card__more:focus-visible {
-  outline: 3px solid #ff5500;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.ach-modal__panel {
-  background-color: rgba(255, 255, 255, 0.5);
-  color: #0f172a;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ach-card__img { transition: none; }
-  .ach-card:hover .ach-card__img,
-  .ach-card:focus-within .ach-card__img { transform: none; }
-}
-
-@media (min-width: 1024px) {
-  .ach-card { aspect-ratio: auto; }
-}
-
 .ach-swiper {
   --swiper-pagination-bottom: 1.1rem;
   --swiper-pagination-bullet-horizontal-gap: 4px;
@@ -897,8 +804,6 @@ body {
   .ach-nav, .ach-swiper .swiper-pagination-bullet { transition-duration: 0.01s; }
 }
 
-/* The picture comes from Django (Page Hero Pictures). usePageHero() sets --hero-img inline once it has loaded;
-   until then (and if JS is off) a plain navy gradient is shown, so there is no flash of the wrong picture. */
 .hero-photo {
   --hero-img: linear-gradient(135deg, #17265c 0%, #0b132b 100%);
   background-color: #0b132b;
@@ -936,7 +841,6 @@ body {
 .dark .logo-link:focus-visible .logo-word__ll { text-shadow: none; }
 
 html:not(.dark) .hero-photo {
-  /* light mode: a brighter, colourful veil (blue -> orange glow) so the picture stays vivid */
   background-image:
     linear-gradient(120deg, rgba(23, 38, 92, 0.60) 0%, rgba(37, 99, 235, 0.34) 55%, rgba(255, 85, 0, 0.30) 100%),
     var(--hero-img);
@@ -947,11 +851,6 @@ html:not(.dark) .hero-photo p {
   text-shadow: 0 1px 14px rgba(11, 19, 43, 0.55);
 }
 
-
-/* ==========================================================================
-   Skeleton loading blocks (see components/site/Skeletons.tsx). Colour comes from `bg-slate-200/80`;
-   the sweep below is transform-only (cheap) and is switched off for reduced motion.
-   ========================================================================== */
 .skeleton { position: relative; overflow: hidden; }
 .skeleton::after {
   content: '';
@@ -966,13 +865,8 @@ html:not(.dark) .hero-photo p {
 @keyframes skeleton-sweep { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
 
-/* ==========================================================================
-   VIVID LIGHT MODE. Everything below only applies in light mode (html:not(.dark)); dark mode is untouched.
-   Palette variables are at the top of this file; here: backdrops, colourful elevated cards, gradient accents.
-   ========================================================================== */
 html:not(.dark) ::selection { background: #ff5500; color: #fff; }
 
-/* Page backdrop: soft orange / blue / violet glows instead of a flat wash. */
 html:not(.dark) .bg-slate-50 {
   background-image:
     radial-gradient(52rem 34rem at -8% 0%, rgb(255 122 26 / 0.16), transparent 62%),
@@ -983,7 +877,6 @@ html:not(.dark) .bg-slate-50 {
   background-repeat: no-repeat;
 }
 
-/* Tinted sections / chips / table heads: peach -> sky -> lilac instead of flat pale blue. */
 html:not(.dark) .bg-tint-50 {
   background-image: linear-gradient(135deg, rgb(255 237 224) 0%, rgb(236 243 255) 55%, rgb(241 232 255) 100%);
 }
@@ -993,7 +886,6 @@ html:not(.dark) .bg-tint-100 {
 html:not(.dark) .hero-dark .bg-tint-50,
 html:not(.dark) .hero-dark .bg-tint-100 { background-image: none; }
 
-/* Crisp white cards lift off the page with soft COLOURED shadows (orange + blue). */
 html:not(.dark) .shadow-sm {
   --tw-shadow: 0 1px 2px rgb(11 19 43 / 0.06), 0 8px 18px -6px rgb(255 85 0 / 0.16);
   --tw-shadow-colored: var(--tw-shadow);
@@ -1012,7 +904,6 @@ html:not(.dark) .shadow-xl {
 }
 html:not(.dark) [class*='shadow-amber-400'] { --tw-shadow: 0 10px 28px -8px rgb(245 179 1 / 0.45); --tw-shadow-colored: var(--tw-shadow); }
 
-/* Cards with the blue top rule get an orange -> violet -> blue gradient rule. */
 html:not(.dark) .border-t-brand-blue-600,
 html:not(.dark) .border-t-slate-200.border-t-4 {
   border-top-color: transparent;
@@ -1024,24 +915,16 @@ html:not(.dark) .border-t-slate-200.border-t-4 {
 }
 html:not(.dark) .hero-dark .border-t-brand-blue-600 { background-image: none; border-top-color: rgb(var(--azure)); }
 
-/* Primary orange buttons / dots: a warm gradient instead of flat orange. */
 html:not(.dark) .bg-toxic-500:not(.bg-toxic-500\/10):not(.bg-toxic-500\/20) {
   background-image: linear-gradient(135deg, #ff8a2b 0%, #ff5500 55%, #e63e00 100%);
 }
 
-/* Headings in the page body: deep navy ink, with a little more weight for contrast. */
 html:not(.dark) main h1,
 html:not(.dark) main h2 { letter-spacing: -0.015em; }
 
-/* Navbar: a subtle blue/orange glow under it. */
 html:not(.dark) header[class*='fixed'],
 html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 235 / 0.35), 0 1px 0 rgb(255 85 0 / 0.18); }
 
-
-/* ==========================================================================
-   Navbar "Login" button: a light runs around its edge, a shine sweeps across on hover and the arrow
-   slides through the "door". (The language button uses sparkles; this one is a different effect.)
-   ========================================================================== */
 .login-btn {
   --lb-a: #ff9a3c;
   --lb-b: #ff5500;
@@ -1070,7 +953,6 @@ html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 23
 }
 @media (min-width: 640px) { .login-btn { padding: 0 1.25rem; } }
 
-/* rotating light = the moving border */
 .login-btn::before {
   content: '';
   position: absolute;
@@ -1079,7 +961,6 @@ html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 23
   background: conic-gradient(from 0deg, var(--lb-b) 0%, var(--lb-b) 55%, #fff 75%, var(--lb-a) 85%, var(--lb-b) 100%);
   animation: login-spin 3.4s linear infinite;
 }
-/* the button body, 2px inside the moving border */
 .login-btn::after {
   content: '';
   position: absolute;
@@ -1093,7 +974,6 @@ html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 23
 .login-btn__icon { position: relative; z-index: 1; }
 .login-btn__icon { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* shine sweep */
 .login-btn__shine {
   position: absolute;
   top: 0;
@@ -1126,7 +1006,6 @@ html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 23
 
 @keyframes login-spin { to { transform: rotate(360deg); } }
 @keyframes login-shine { from { left: -60%; } to { left: 130%; } }
-/* the arrow leaves through the door and comes back in from the other side */
 @keyframes login-door {
   0%   { transform: translateX(0); opacity: 1; }
   45%  { transform: translateX(14px); opacity: 0; }
@@ -1152,50 +1031,7 @@ html:not(.dark) nav[class*='fixed'] { box-shadow: 0 10px 30px -14px rgb(37 99 23
   .login-btn { transition: none; }
 }
 
-/* ---------- Achievements gallery swiper (cards with the text under the picture) ---------- */
-.gal-swiper {
-  padding-block: 0.5rem 0.25rem;
-}
-.gal-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 1.5rem;
-}
-.gal-dots .swiper-pagination-bullet {
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: 0 0.25rem;
-  border-radius: 9999px;
-  background: currentColor;
-  opacity: 0.28;
-  cursor: pointer;
-  transition:
-    width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s ease,
-    background-color 0.3s ease;
-}
-.gal-dots .swiper-pagination-bullet:hover {
-  opacity: 0.6;
-}
-.gal-dots .swiper-pagination-bullet-active {
-  width: 1.75rem;
-  opacity: 1;
-  background: #ff5500;
-}
-.gal-nav.swiper-button-lock,
-.gal-dots.swiper-pagination-lock {
-  display: none;
-}
-.gal-nav.swiper-button-disabled {
-  opacity: 0.4;
-  pointer-events: none;
-}
 
-/* ---------- text on top of a bright card picture: a soft halo keeps it readable ---------- */
 .photo-card {
   text-shadow: 0 0 10px rgb(var(--surface) / 0.95), 0 1px 3px rgb(var(--surface) / 0.9);
-}
-.photo-card--dark {
-  text-shadow: 0 1px 10px rgb(0 0 0 / 0.8), 0 0 2px rgb(0 0 0 / 0.7);
 }

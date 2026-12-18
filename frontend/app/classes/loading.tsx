@@ -1,6 +1,5 @@
 import { ClassCardSkeletons, PageBody, PageSkeleton, Skeleton } from '@/components/site/Skeletons';
 
-/** Classes page: hero, one department's cards and the Available Classes cards. */
 export default function Loading() {
   return (
     <PageSkeleton>

@@ -1,15 +1,5 @@
 'use client';
 
-/**
- * Floating "Rate Us" chat button + popover, rendered on every page (see app/layout.tsx).
- *
- *  - Visitors (guests and logged-in users): pick 1-5 stars, write a message (name optional) and send it.
- *  - Superusers: the button shows a red badge with the number of unread messages, and the popover becomes the
- *    feedback inbox (sender, time, Google Play style stars). Opening it marks the messages as read.
- *
- * Django: POST /api/feedback/ (public), GET /api/feedback/ and PATCH /api/feedback/mark-read/ (superuser only).
- */
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -25,7 +15,6 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 type SendState = 'idle' | 'sending' | 'sent';
 type InboxState = 'idle' | 'loading' | 'ready' | 'error';
 
-/** One row of five stars. Filled stars are orange, empty ones are a soft grey that works in light and dark mode. */
 function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-0.5" aria-hidden="true">
@@ -53,20 +42,18 @@ export default function FeedbackWidget() {
   const openRef = useRef(open);
   openRef.current = open;
 
-  // ---- visitor form -------------------------------------------------------------------------------------------
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
-  const [website, setWebsite] = useState(''); // honeypot: real people never see or fill this
+  const [website, setWebsite] = useState('');
   const [sendState, setSendState] = useState<SendState>('idle');
   const [formError, setFormError] = useState('');
 
-  // ---- admin inbox --------------------------------------------------------------------------------------------
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [unread, setUnread] = useState(0);
   const [inboxState, setInboxState] = useState<InboxState>('idle');
-  const [fresh, setFresh] = useState<number[]>([]); // messages that were unread when the inbox was opened
+  const [fresh, setFresh] = useState<number[]>([]);
 
   const shownRating = hover || rating;
 
@@ -94,7 +81,6 @@ export default function FeedbackWidget() {
     [token]
   );
 
-  // Superuser: keep the badge fresh (when the tab is visible, on focus, and every 45 seconds).
   useEffect(() => {
     if (!isAdmin) {
       setItems([]);
@@ -114,7 +100,6 @@ export default function FeedbackWidget() {
     };
   }, [isAdmin, loadInbox]);
 
-  // Opening the inbox loads everything and marks the new messages as read.
   useEffect(() => {
     if (open && isAdmin) loadInbox({ markRead: true });
     if (!open) setFresh([]);
@@ -185,7 +170,6 @@ export default function FeedbackWidget() {
             style={{ transformOrigin: 'bottom right' }}
             className="fixed bottom-24 right-4 z-50 flex max-h-[min(34rem,calc(100dvh_-_var(--nav-h)_-_7rem))] w-[calc(100vw_-_2rem)] max-w-[22rem] flex-col overflow-hidden rounded-2xl border border-tint-200 bg-surface shadow-2xl sm:right-6"
           >
-            {/* header */}
             <header className="flex items-start justify-between gap-3 bg-toxic-500 px-5 py-4 text-white">
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-bold leading-tight">{isAdmin ? f.adminTitle : f.title}</h2>
@@ -214,7 +198,6 @@ export default function FeedbackWidget() {
             </header>
 
             {isAdmin ? (
-              /* ------------------------------------------------ admin inbox ------------------------------------ */
               <div className="flex min-h-0 flex-1 flex-col">
                 {inboxState === 'ready' && items.length > 0 && (
                   <div className="flex items-center gap-3 border-b border-tint-200 px-5 py-3">
@@ -307,7 +290,6 @@ export default function FeedbackWidget() {
                 </div>
               </div>
             ) : sendState === 'sent' ? (
-              /* ------------------------------------------------ thank you -------------------------------------- */
               <div role="status" className="flex flex-col items-center px-6 py-10 text-center">
                 <motion.span
                   initial={reduce ? false : { scale: 0, rotate: -30 }}
@@ -328,7 +310,6 @@ export default function FeedbackWidget() {
                 </button>
               </div>
             ) : (
-              /* ------------------------------------------------ visitor form ----------------------------------- */
               <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-5">
                 <fieldset>
                   <legend className="font-mono text-xs uppercase tracking-widest text-slate-500">{f.rateLabel}</legend>
@@ -410,7 +391,6 @@ export default function FeedbackWidget() {
                   className="w-full resize-none rounded-xl border border-tint-200 bg-tint-50 px-4 py-3 font-body text-sm text-slate-900 placeholder:text-slate-500 focus:border-toxic-500 focus:outline-none focus:ring-2 focus:ring-toxic-500/30"
                 />
 
-                {/* honeypot */}
                 <input
                   type="text"
                   tabIndex={-1}
@@ -452,7 +432,6 @@ export default function FeedbackWidget() {
         )}
       </AnimatePresence>
 
-      {/* floating action button */}
       <motion.button
         type="button"
         onClick={() => setOpen((o) => !o)}

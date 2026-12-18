@@ -1,11 +1,5 @@
 'use client';
 
-/**
- * Home page "Best Students" carousel (Framer Motion).
- * Live data from Django (/api/best-students/): add / edit / delete a student in the admin and this updates.
- * Drag or swipe, arrows, dots and autoplay (pauses on hover / focus, off for reduced motion).
- */
-
 import { PersonCardSkeleton } from '@/components/site/Skeletons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';

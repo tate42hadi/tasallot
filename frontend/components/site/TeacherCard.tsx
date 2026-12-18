@@ -23,7 +23,6 @@ const RING_MASK: CSSProperties = {
 export interface TeacherCardProps {
   name: string;
   role: string;
-  /** Short bio from the Django admin (optional). */
   bio?: string;
   imageUrl?: string;
   badge?: string;

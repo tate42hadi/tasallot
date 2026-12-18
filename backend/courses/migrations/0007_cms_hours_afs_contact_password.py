@@ -2,7 +2,6 @@ from django.db import migrations, models
 
 
 def hours_from_times(apps, schema_editor):
-    """Old TimeField values (08:00:00) -> whole hours. A leftover minute rounds the END up to the next hour."""
     ClassItem = apps.get_model('courses', 'ClassItem')
     for item in ClassItem.objects.all():
         start = item.start_time
@@ -33,7 +32,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # --- Classes: hour-only times, no description / group name -------------------------
         migrations.AlterModelOptions(
             name='classitem',
             options={'verbose_name': 'Available Class', 'verbose_name_plural': 'Available Classes'},
@@ -58,13 +56,11 @@ class Migration(migrations.Migration):
             name='fees',
             field=models.DecimalField(max_digits=8, decimal_places=2, blank=True, null=True, help_text="In Afs. Auto-fills from Course Prices if left blank",),
         ),
-        # --- Contact form: password (stored hashed) -----------------------------------------
         migrations.AddField(
             model_name='contactmessage',
             name='password',
             field=models.CharField(max_length=128, blank=True),
         ),
-        # --- CMS ----------------------------------------------------------------------------
         migrations.CreateModel(
             name='PageHero',
             fields=[

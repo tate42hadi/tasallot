@@ -33,7 +33,6 @@ document.addEventListener("DOMContentLoaded", function () {
             classSelect.selectedIndex = 0;
         }
 
-        // Only auto-fill the fee after the admin changes something - never overwrite a saved fee on page load.
         if (autofillPrice) updatePrice();
     }
 

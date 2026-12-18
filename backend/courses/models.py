@@ -7,10 +7,10 @@ from django.conf import settings
 from django.db import models
 from django.db.models.signals import post_delete, pre_save, post_save
 from django.dispatch import receiver
+from django.utils.text import slugify
 
 
 def add_months(value, months):
-    """Return `value` (a date) moved forward by `months` calendar months (day is clamped, e.g. Jan 31 -> Apr 30)."""
     month_index = value.month - 1 + months
     year = value.year + month_index // 12
     month = month_index % 12 + 1
@@ -19,12 +19,10 @@ def add_months(value, months):
 
 
 def hour_label(hour):
-    """8 -> '8 AM', 12 -> '12 PM', 20 -> '8 PM'."""
     suffix = 'AM' if hour < 12 else 'PM'
     return f"{hour % 12 or 12} {suffix}"
 
 
-# The admin only picks a whole hour (no minutes / seconds): 6 AM ... 10 PM.
 HOUR_CHOICES = [(h, hour_label(h)) for h in range(6, 23)]
 
 class Category(models.TextChoices):
@@ -33,7 +31,6 @@ class Category(models.TextChoices):
         GERMAN = 'german', 'German'
 
 class CourseName(models.TextChoices):
-     # English 
     FAMILY_STARTER = 'Family Starter', 'Family Starter'
     FAMILY_1 = 'Family 1', 'Family 1'
     FAMILY_2 = 'Family 2', 'Family 2'
@@ -49,12 +46,10 @@ class CourseName(models.TextChoices):
     TOEFL_PREP = 'Toefl Prep', 'Toefl Prep'
     DUOLINGO = 'Duolingo', 'Duolingo'
 
-    # Computer
     ICDL = 'ICDL', 'ICDL'
     PYTHON = 'Python', 'Python'
     WEB_DESIGNING = 'Web Designing', "Web Designing"
 
-    #German
     A1 = 'A1', 'A1'
     A2 = 'A2', 'A2'
     B1 = 'B1', 'B1'
@@ -154,7 +149,6 @@ class ClassItem(models.Model):
 
 
 class BestStudent(models.Model):
-    """A top-performing student shown on the website's Achievements page."""
 
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
@@ -191,13 +185,11 @@ class BestStudent(models.Model):
 
 @receiver(post_delete, sender=BestStudent)
 def delete_best_student_photo(sender, instance, **kwargs):
-    # Remove the uploaded file from disk when the student is deleted in the admin.
     if instance.photo:
         instance.photo.delete(save=False)
 
 
 class ContactMessage(models.Model):
-    """A message sent from the website's "Leave Us a Message" form."""
 
     name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -215,11 +207,6 @@ class ContactMessage(models.Model):
 
 
 class Feedback(models.Model):
-    """A star rating + message sent from the website's floating "Rate Us" chat widget.
-
-    Anyone can send one (a guest may add a name); when the sender is logged in the account is stored too.
-    Only superusers can read them through the API (GET /api/feedback/).
-    """
 
     name = models.CharField(max_length=100, blank=True)
     user = models.ForeignKey(
@@ -240,20 +227,12 @@ class Feedback(models.Model):
         return f"{who} - {self.rating}/5 ({self.created_at:%Y-%m-%d})"
 
 
-# =============================================================================
-# CMS: page hero pictures, teachers and the website's picture sections
-# =============================================================================
-
 def _delete_file(field_file):
     if field_file:
         field_file.delete(save=False)
 
 
 def _cleanup_images(*models_, fields=('image',)):
-    """Delete the old file when an image is replaced, and the file when the row is deleted.
-
-    Signals carry the *proxy* class as sender for proxy models, so every class is connected.
-    """
 
     def on_pre_save(sender, instance, **kwargs):
         if not instance.pk:
@@ -276,7 +255,6 @@ def _cleanup_images(*models_, fields=('image',)):
 
 
 class PageHero(models.Model):
-    """The big picture behind the title of each page. One row per page."""
 
     class Page(models.TextChoices):
         HOME = 'home', 'Home'
@@ -299,7 +277,6 @@ class PageHero(models.Model):
 
 
 class Teacher(models.Model):
-    """A teacher shown on the About page (and, if ticked, on the Home page)."""
 
     class Department(models.TextChoices):
         MANAGEMENT = 'management', 'Management'
@@ -331,19 +308,11 @@ class Teacher(models.Model):
 
 
 class SiteMedia(models.Model):
-    """
-    One picture (+ optional text) of one of the website's picture sections.
-    The admin never edits this table directly: every section has its own page in the admin
-    (see the proxy models below), so each page only shows the fields that section needs.
-    """
 
     class Section(models.TextChoices):
         PROUD_MOMENTS = 'proud_moments', 'Moments That Make Us Proud (Home slider)'
-        FIELDS_MAIN = 'fields_main', 'Our Fields of Activity - main image'
-        FIELDS = 'fields', 'Our Fields of Activity - entries'
         HIGHLIGHTS = 'highlights', 'Highlights From Our Center (Achievements slider)'
         MILESTONES = 'milestones', 'Milestones Along the Way'
-        GALLERY = 'gallery', 'Moments We Are Proud Of (Achievements gallery)'
 
     section = models.CharField(max_length=20, choices=Section.choices, db_index=True)
     title = models.CharField(max_length=150, blank=True, verbose_name="Title (English)")
@@ -353,7 +322,6 @@ class SiteMedia(models.Model):
     alt = models.CharField(max_length=200, blank=True, verbose_name="Picture description (English)", help_text="Optional, for screen readers. Defaults to the title.")
     alt_fa = models.CharField(max_length=200, blank=True, verbose_name="Picture description (Farsi/Dari)")
     year = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Milestones only. Example: 2024")
-    category = models.CharField(max_length=20, choices=Category.choices, blank=True, help_text="Fields of Activity entries only: picks the icon.")
     image = models.ImageField(upload_to='site_media/', blank=True)
     order = models.PositiveIntegerField(default=100, help_text="Lower numbers appear first.")
     is_active = models.BooleanField(default=True, help_text="Untick to hide it from the website without deleting it.")
@@ -364,12 +332,11 @@ class SiteMedia(models.Model):
         verbose_name = 'Site picture'
         verbose_name_plural = 'Site pictures'
 
-    # Set by the proxy models below.
     SECTION = None
 
     def clean(self):
         section = self.SECTION or self.section
-        if section != self.Section.FIELDS and not self.image:
+        if not self.image:
             raise ValidationError({'image': 'Please upload a picture.'})
         if section == self.Section.MILESTONES and not self.year:
             raise ValidationError({'year': 'Please enter the year of this milestone.'})
@@ -410,23 +377,75 @@ def _section_proxy(class_name, section, verbose_name, verbose_name_plural):
 
 
 ProudMoment = _section_proxy('ProudMoment', SiteMedia.Section.PROUD_MOMENTS, 'Moments That Make Us Proud (Home slider)', 'Moments That Make Us Proud (Home slider)')
-FieldsMainImage = _section_proxy('FieldsMainImage', SiteMedia.Section.FIELDS_MAIN, 'Our Fields of Activity - main image', 'Our Fields of Activity - main image')
-FieldOfActivity = _section_proxy('FieldOfActivity', SiteMedia.Section.FIELDS, 'Our Fields of Activity - entry', 'Our Fields of Activity - entries')
 Highlight = _section_proxy('Highlight', SiteMedia.Section.HIGHLIGHTS, 'Highlights From Our Center (Achievements slider)', 'Highlights From Our Center (Achievements slider)')
 Milestone = _section_proxy('Milestone', SiteMedia.Section.MILESTONES, 'Milestones Along the Way', 'Milestones Along the Way')
-GalleryMoment = _section_proxy('GalleryMoment', SiteMedia.Section.GALLERY, 'Moments We Are Proud Of (Achievements gallery)', 'Moments We Are Proud Of (Achievements gallery)')
 
-# Remove the uploaded files from disk when a picture is replaced or deleted in the admin.
 _cleanup_images(PageHero)
 _cleanup_images(Teacher, fields=('photo',))
-_cleanup_images(SiteMedia, ProudMoment, FieldsMainImage, FieldOfActivity, Highlight, Milestone, GalleryMoment)
+_cleanup_images(SiteMedia, ProudMoment, Highlight, Milestone)
 
 
-# =============================================================================
-# Website accounts (Login / Sign Up in the navbar)
-# =============================================================================
-# The account itself is Django's built-in User (username, email and a HASHED password).
-# This table only adds the mobile number.
+class CourseCard(models.Model):
+    class Level(models.TextChoices):
+        BEGINNER = 'Beginner', 'Beginner'
+        INTERMEDIATE = 'Intermediate', 'Intermediate'
+        UPPER_INTERMEDIATE = 'Upper-Intermediate', 'Upper-Intermediate'
+        ADVANCED = 'Advanced', 'Advanced'
+
+    class ImagePosition(models.TextChoices):
+        CENTER = 'center', 'Center'
+        TOP = 'center top', 'Top'
+        BOTTOM = 'center bottom', 'Bottom'
+
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.ENGLISH, verbose_name="Department")
+    title = models.CharField(max_length=150, verbose_name="Title (English)")
+    title_fa = models.CharField(max_length=150, blank=True, verbose_name="Title (Farsi/Dari)")
+    description = models.TextField(blank=True, verbose_name="Description (English)")
+    description_fa = models.TextField(blank=True, verbose_name="Description (Farsi/Dari)")
+    image = models.ImageField(upload_to='course_cards/', blank=True, verbose_name="Background picture", help_text="Optional. Shown faintly behind the card text.")
+    image_position = models.CharField(max_length=20, choices=ImagePosition.choices, default=ImagePosition.CENTER, verbose_name="Picture focus", help_text="Which part of the picture stays visible when the card is cropped.")
+    teacher = models.ForeignKey(Teacher, null=True, blank=True, on_delete=models.SET_NULL, related_name='course_cards', verbose_name="Teacher")
+    level = models.CharField(max_length=30, choices=Level.choices, default=Level.BEGINNER)
+    duration = models.CharField(max_length=80, blank=True, verbose_name="Duration (English)", help_text="Example: 8 weeks")
+    duration_fa = models.CharField(max_length=80, blank=True, verbose_name="Duration (Farsi/Dari)")
+    class_names = models.CharField(max_length=300, blank=True, verbose_name="Available classes shown by this card", help_text="The classes of this department whose sessions open from this card.")
+    slug = models.SlugField(max_length=90, unique=True, blank=True, help_text="Used in the card's web address. Leave empty to create it from the English title.")
+    order = models.PositiveIntegerField(default=100, help_text="Lower numbers appear first.")
+    is_active = models.BooleanField(default=True, help_text="Untick to hide the card from the website without deleting it.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Class Card'
+        verbose_name_plural = 'Class Cards'
+
+    @property
+    def class_name_list(self):
+        return [name.strip() for name in self.class_names.split(',') if name.strip()]
+
+    def clean(self):
+        allowed = [str(item) for item in CATEGORY_CLASSES.get(self.category, [])]
+        invalid = [name for name in self.class_name_list if name not in allowed]
+        if invalid:
+            raise ValidationError({'class_names': f"{', '.join(invalid)} do not belong to the {self.get_category_display()} department."})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.title) or 'card'
+            slug, number = base, 2
+            while CourseCard.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base}-{number}"
+                number += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.get_category_display()} - {self.title}"
+
+
+_cleanup_images(CourseCard)
+
+
 class UserProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     mobile_number = models.CharField(max_length=20, blank=True)

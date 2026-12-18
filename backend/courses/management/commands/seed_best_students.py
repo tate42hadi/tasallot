@@ -4,8 +4,6 @@ from django.core.management.base import BaseCommand, CommandError
 
 from courses.models import BestStudent, Category, CourseName
 
-# Sample entries. Photos are copied from frontend/public/images/teachers/ so they show up immediately.
-# Replace or delete them in the admin once you add real students.
 SAMPLES = [
     {
         'first_name': 'Sara', 'last_name': 'Rahimi',
@@ -37,7 +35,7 @@ class Command(BaseCommand):
             qs = BestStudent.objects.filter(first_name=sample['first_name'], last_name=sample['last_name'])
             if options['reset']:
                 for obj in qs:
-                    obj.delete()  # also removes the photo file
+                    obj.delete()
             elif qs.exists():
                 self.stdout.write(f"Skipped (already exists): {sample['first_name']} {sample['last_name']}")
                 continue

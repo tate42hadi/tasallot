@@ -1,6 +1,6 @@
 import ClassesView from '@/app/_views/ClassesView';
 import { JsonLd } from '@/components/site/JsonLd';
-import { CLASSES } from '@/lib/api';
+import { fetchCourseCards } from '@/lib/course-cards';
 import { breadcrumbSchema, buildMetadata, courseSchema } from '@/lib/seo';
 
 export const metadata = buildMetadata({
@@ -10,7 +10,10 @@ export const metadata = buildMetadata({
   path: '/classes',
 });
 
-export default function Page() {
+export const revalidate = 60;
+
+export default async function Page() {
+  const cards = await fetchCourseCards();
   const schema = [
     breadcrumbSchema([
       { name: 'Home', path: '/' },
@@ -19,14 +22,14 @@ export default function Page() {
     {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      itemListElement: CLASSES.map((course, index) => ({
+      itemListElement: cards.map((course, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         item: courseSchema({
           name: course.title,
           description: course.description,
           path: `/classes/${course.slug}/available`,
-          instructor: course.instructor || undefined,
+          instructor: course.teacher?.name,
         }),
       })),
     },

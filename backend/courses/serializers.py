@@ -8,11 +8,10 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import BestStudent, ClassItem, ContactMessage, Feedback, PageHero, SiteMedia, Teacher, UserProfile
+from .models import BestStudent, ClassItem, ContactMessage, CourseCard, Feedback, PageHero, SiteMedia, Teacher, UserProfile
 
 
 def absolute_url(serializer, file_field):
-    """Absolute URL of an uploaded file (or None), so the Next.js site can load it from Django."""
     if not file_field:
         return None
     request = serializer.context.get('request')
@@ -57,7 +56,6 @@ class BestStudentSerializer(serializers.ModelSerializer):
 
 
 class ContactMessageSerializer(serializers.ModelSerializer):
-    """The "Leave Us a Message" form: name (shown as "Username" on the site), email and message."""
 
     class Meta:
         model = ContactMessage
@@ -70,7 +68,6 @@ class ContactMessageSerializer(serializers.ModelSerializer):
 
 
 class FeedbackCreateSerializer(serializers.ModelSerializer):
-    """What a visitor may send from the "Rate Us" widget: a 1-5 rating, a message and an optional name."""
 
     class Meta:
         model = Feedback
@@ -83,7 +80,6 @@ class FeedbackCreateSerializer(serializers.ModelSerializer):
 
 
 class FeedbackSerializer(serializers.ModelSerializer):
-    """What the superuser sees in the feedback inbox."""
 
     sender = serializers.SerializerMethodField()
     username = serializers.SerializerMethodField()
@@ -104,7 +100,6 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """What the website may know about the logged-in user. Never includes the password."""
 
     mobile_number = serializers.SerializerMethodField()
 
@@ -154,7 +149,6 @@ class RegisterSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
-        # Django's own password rules (length, not too common, not all digits, not like the username).
         try:
             validate_password(attrs['password'], user=User(username=attrs['username'], email=attrs['email']))
         except DjangoValidationError as exc:
@@ -163,13 +157,11 @@ class RegisterSerializer(serializers.Serializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        # create_user() stores only a salted hash of the password - the real password is never saved.
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data['email'],
             password=validated_data['password'],
         )
-        # Stamp "Last login" at the moment the account is made (and again on every login, see auth_views.py).
         user.last_login = timezone.now()
         user.save(update_fields=['last_login'])
         UserProfile.objects.update_or_create(
@@ -217,8 +209,33 @@ class SiteMediaSerializer(serializers.ModelSerializer):
         model = SiteMedia
         fields = [
             'id', 'section', 'title', 'title_fa', 'caption', 'caption_fa',
-            'alt', 'alt_fa', 'year', 'category', 'image', 'order',
+            'alt', 'alt_fa', 'year', 'image', 'order',
         ]
 
     def get_image(self, obj):
         return absolute_url(self, obj.image)
+
+
+class CourseCardSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+    teacher = serializers.SerializerMethodField()
+    class_names = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseCard
+        fields = [
+            'id', 'slug', 'category', 'title', 'title_fa', 'description', 'description_fa',
+            'level', 'duration', 'duration_fa', 'image', 'image_position', 'teacher', 'class_names', 'order',
+        ]
+
+    def get_image(self, obj):
+        return absolute_url(self, obj.image)
+
+    def get_teacher(self, obj):
+        if not obj.teacher:
+            return None
+        return {'id': obj.teacher.id, 'full_name': obj.teacher.full_name, 'full_name_fa': obj.teacher.full_name_fa}
+
+    def get_class_names(self, obj):
+        return obj.class_name_list
+

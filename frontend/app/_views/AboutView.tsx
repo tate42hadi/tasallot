@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { Award, Zap, TrendingUp, ShieldCheck, Sparkles, HeartHandshake } from 'lucide-react';
 import { CountUp } from '@/components/site/CountUp';
@@ -22,9 +21,6 @@ export default function AboutView() {
   const staggerStep = isMobile ? 0.14 : 0.09;
 
   const brandName = lang === 'fa' ? 'تسلط' : 'Tasallot';
-  const titleWords = t.about.title.split(' ');
-  const titleHead = titleWords.slice(0, -1).join(' ');
-  const titleTail = titleWords.slice(-1)[0];
 
   useEffect(() => {
     if (window.location.hash === '#faculty') {

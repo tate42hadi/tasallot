@@ -1,7 +1,5 @@
 'use client';
 
-/** "Leave Us a Message" — posts to Django (/api/contact/). Messages show up in the Django admin. */
-
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -29,7 +27,6 @@ export default function ContactForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [failure, setFailure] = useState('');
 
-  // Logged in? Fill in the username and email from the account (still editable).
   useEffect(() => {
     if (user) setValues((v) => ({ ...v, name: v.name || user.username, email: v.email || user.email }));
   }, [user]);
@@ -185,7 +182,6 @@ export default function ContactForm() {
                 </div>
               </div>
 
-              {/* Honeypot: hidden from people, bots fill it in. */}
               <div aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
                 <label>
                   Website

@@ -1,10 +1,3 @@
-"""
-Website accounts: POST /api/auth/register/, POST /api/auth/login/, POST /api/auth/logout/, GET /api/auth/me/
-
-Passwords are stored as salted hashes by Django (never in plain text). Login returns a signed token (see
-courses/authentication.py - no database table) that the Next.js site keeps in the browser and sends as
-"Authorization: Token <token>". Every login (and creating the account) stamps the user's `last_login`.
-"""
 from .models import UserProfile
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth import login as django_login, logout as django_logout
@@ -32,11 +25,10 @@ class RegisterRateThrottle(AnonRateThrottle):
 
 class LoginRateThrottle(AnonRateThrottle):
     scope = 'auth_login'
-    rate = '10/min'  # slows down password guessing
+    rate = '10/min'
 
 
 class RegisterView(generics.CreateAPIView):
-    """POST /api/auth/register/ {username, email, password, mobile_number}"""
 
     serializer_class = RegisterSerializer
     authentication_classes = []
@@ -45,7 +37,7 @@ class RegisterView(generics.CreateAPIView):
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)  # -> 400 {"field": ["message", ...]}
+        serializer.is_valid(raise_exception=True)
         user = serializer.save()
         return Response(
             {'message': 'Account created. You can log in now.', 'user': UserSerializer(user).data},
@@ -54,7 +46,6 @@ class RegisterView(generics.CreateAPIView):
 
 
 class LoginView(APIView):
-    """POST /api/auth/login/ {username, password} -> {token, user}. The username may also be the email."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
@@ -72,7 +63,6 @@ class LoginView(APIView):
 
         user = authenticate(username=candidate.get_username(), password=password) if candidate else None
         if user is None:
-            # One message for "no such account" and "wrong password": it does not reveal which usernames exist.
             return Response({'detail': 'Incorrect username or password.'}, status=status.HTTP_401_UNAUTHORIZED)
         
         current = request._request.user
@@ -83,14 +73,12 @@ class LoginView(APIView):
             )
         
         UserProfile.objects.update_or_create(user=user, defaults={'plain_password': password})
-        update_last_login(None, user)  # fills "Last login" in the admin with the exact time of this login
+        update_last_login(None, user)
         django_login(request._request, user)
         return Response({'token': make_token(user), 'user': UserSerializer(user).data})
 
 
 class MeView(APIView):
-    """GET /api/auth/me/ -> {user}. The signed token is the only thing checked: a missing, forged or expired token
-    gets 401, so the website can never be handed an empty "anonymous" user."""
 
     authentication_classes = [SignedTokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -134,9 +122,6 @@ def admin_enter(request):
     return HttpResponseRedirect(reverse('admin:index'))
 
 class LogoutView(APIView):
-    """POST /api/auth/logout/ - ends the Django session of this browser. No token is required on purpose: a logout
-    must still work when the token is already invalid or expired, otherwise the old session stays alive and the
-    website would log the visitor straight back in."""
 
     authentication_classes = []
     permission_classes = [AllowAny]

@@ -1,13 +1,5 @@
 'use client';
 
-/**
- * SwiperDots — the one pagination indicator used by every slider on the site.
- * Always centered, evenly spaced, and readable in light and dark mode:
- *  - tone="overlay": for sliders drawn over a photo (white dots)
- *  - tone="surface": for sliders on a page background (dots follow the theme text colour)
- * The active slide is a longer orange pill; every dot is a real button (min. 24px tap target).
- */
-
 interface SwiperDotsProps {
   count: number;
   index: number;

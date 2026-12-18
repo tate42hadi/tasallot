@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 
-/** Soft animated decoration shared by every hero: a faint grid, two drifting colour orbs and (optionally) rings. */
 export default function HeroBackdrop({ rings = false }: { rings?: boolean }) {
   const reduce = useReducedMotion();
   const drift = (x: number, y: number, d: number) =>

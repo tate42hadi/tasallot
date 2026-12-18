@@ -1,15 +1,5 @@
 'use client';
 
-/**
- * Loading skeletons. Pure CSS (Tailwind `animate-pulse` + the `.skeleton` shimmer in globals.css): no JS animation.
- *
- * Every skeleton copies the box model of the real thing (same paddings, radii, image aspect ratio and grid
- * columns), so when the data arrives the page does not jump (zero layout shift).
- *
- * Colours: `bg-slate-200/80`. In this project the `slate` scale is theme-aware (the variables flip in dark
- * mode), so this one class is a soft slate block in light mode and a deep navy block in dark mode.
- */
-
 import { rememberedCount } from '@/lib/cms';
 import { useLang } from '@/lib/language-context';
 
@@ -19,7 +9,6 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`${BLOCK} ${className}`} />;
 }
 
-/** Wrapper that announces "loading" once to screen readers instead of every block. */
 function Status({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
     <div role="status" aria-busy="true" aria-live="polite" className={className}>
@@ -29,17 +18,10 @@ function Status({ label, className = '', children }: { label: string; className?
   );
 }
 
-// ---------------------------------------------------------------------------
-// Hero
-// ---------------------------------------------------------------------------
-/** Pulsing veil over a hero while its picture is being fetched (the text of the hero stays visible). */
 export function HeroLoadingOverlay() {
   return <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] animate-pulse bg-white/[0.06]" />;
 }
 
-// ---------------------------------------------------------------------------
-// People cards (teachers, best students) - same shell as TeacherCard / BestStudentCard
-// ---------------------------------------------------------------------------
 export function PersonCardSkeleton({ pills = false }: { pills?: boolean }) {
   return (
     <div aria-hidden="true" className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface/70 p-3 shadow-sm sm:p-4">
@@ -60,7 +42,6 @@ export function PersonCardSkeleton({ pills = false }: { pills?: boolean }) {
   );
 }
 
-/** Teachers grid (About page). `gridClassName` must be the same classes as the real grid. */
 export function TeachersGridSkeleton({
   label,
   gridClassName = 'grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4',
@@ -80,7 +61,6 @@ export function TeachersGridSkeleton({
   );
 }
 
-/** Best students: grid of cards (also used inside the swiper while loading). */
 export function BestStudentsSkeleton({
   label,
   count = 4,
@@ -101,7 +81,6 @@ export function BestStudentsSkeleton({
   );
 }
 
-/** Home page teacher spotlight: five round portraits, the middle one first on mobile (same grid as the real row). */
 export function SpotlightSkeleton({ label }: { label: string }) {
   return (
     <Status label={label} className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-5 sm:gap-x-4 lg:gap-x-6">
@@ -120,10 +99,6 @@ export function SpotlightSkeleton({ label }: { label: string }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Classes
-// ---------------------------------------------------------------------------
-/** The cards of "Available Classes" on the Classes page. */
 export function ClassCardSkeletons({ label, count = 3 }: { label: string; count?: number }) {
   return (
     <Status label={label} className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
@@ -143,7 +118,6 @@ export function ClassCardSkeletons({ label, count = 3 }: { label: string; count?
   );
 }
 
-/** The two tables (ongoing + incoming) of the department / course page. Table on md+, cards below. */
 export function SessionTableSkeleton({ label }: { label: string }) {
   return (
     <Status label={label}>
@@ -205,10 +179,6 @@ export function SessionTableSkeleton({ label }: { label: string }) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Picture sections
-// ---------------------------------------------------------------------------
-/** A slider slide (Moments That Make Us Proud / Highlights From Our Center). `className` = same sizing as the slide. */
 export function SliderSkeleton({ label, className = 'aspect-[16/10] w-full' }: { label: string; className?: string }) {
   return (
     <Status label={label}>
@@ -217,24 +187,6 @@ export function SliderSkeleton({ label, className = 'aspect-[16/10] w-full' }: {
   );
 }
 
-/** Gallery "Moments We Are Proud Of": the same bento grid + `.ach-card` tiles (4:3) as the real gallery. */
-const BENTO: Record<number, string> = { 0: 'lg:col-span-2 lg:row-span-2', 4: 'lg:col-span-2' };
-export function GallerySkeleton({ label }: { label: string }) {
-  const count = rememberedCount('gallery', 6);
-  return (
-    <Status label={label}>
-      <ul aria-hidden="true" className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:auto-rows-[16rem] lg:grid-cols-3">
-        {Array.from({ length: count }, (_, i) => (
-          <li key={i} className={`ach-card ${BENTO[i] ?? ''}`}>
-            <Skeleton className="absolute inset-0 rounded-none" />
-          </li>
-        ))}
-      </ul>
-    </Status>
-  );
-}
-
-/** Milestones timeline: the same `.ach-tl-*` markup as the real one (picture 4:3 + year + text). */
 export function TimelineSkeleton({ label }: { label: string }) {
   const count = rememberedCount('milestones', 4);
   return (
@@ -259,27 +211,6 @@ export function TimelineSkeleton({ label }: { label: string }) {
   );
 }
 
-/** "Our Fields of Activity" cards (3 columns on desktop). */
-export function FieldsSkeleton({ label }: { label: string }) {
-  return (
-    <Status label={label} className="grid gap-5 md:grid-cols-3 lg:gap-8">
-      {[0, 1, 2].map((i) => (
-        <div key={i} aria-hidden="true" className="rounded-2xl border border-slate-200 bg-surface/70 p-6 sm:p-8">
-          <Skeleton className="h-12 w-12 rounded-xl" />
-          <Skeleton className="mt-6 h-8 w-2/3 rounded" />
-          <Skeleton className="mt-4 h-4 w-full rounded" />
-          <Skeleton className="mt-2 h-4 w-5/6 rounded" />
-          <Skeleton className="mt-2 h-4 w-2/3 rounded" />
-        </div>
-      ))}
-    </Status>
-  );
-}
-
-/**
- * Whole-page skeleton for the App Router `loading.tsx` files: a hero band with the same paddings as `PageHero`
- * (or the full-height Home hero) followed by the page-specific skeletons passed as children.
- */
 export function PageSkeleton({ children, home = false }: { children: React.ReactNode; home?: boolean }) {
   const { t } = useLang();
   return (
@@ -303,7 +234,6 @@ export function PageSkeleton({ children, home = false }: { children: React.React
   );
 }
 
-/** Standard page body wrapper used by the loading files. */
 export function PageBody({ children, narrow = false }: { children: React.ReactNode; narrow?: boolean }) {
   return (
     <div className={`mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-20 lg:py-24 ${narrow ? 'max-w-6xl' : 'max-w-7xl'}`}>{children}</div>

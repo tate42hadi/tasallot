@@ -7,7 +7,6 @@ import { HeroLoadingOverlay } from '@/components/site/Skeletons';
 import { usePageHero, type HeroPage } from '@/lib/cms';
 
 interface PageHeroProps {
-  /** Which page this hero belongs to: its picture is managed in Django admin > Page Hero Pictures. */
   page: HeroPage;
   title: string;
   subtitle?: string;
@@ -17,7 +16,6 @@ interface PageHeroProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** The hero used on Classes, About, Achievements and Contact — same layout, motion and typography everywhere. */
 export default function PageHero({ page, title, subtitle, eyebrow, children }: PageHeroProps) {
   const reduce = useReducedMotion();
   const hero = usePageHero(page);

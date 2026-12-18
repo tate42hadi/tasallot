@@ -1,7 +1,5 @@
 "use client";
 
-/** Navbar account button. Always visible (outside the mobile menu): "Login", or the user's badge with Logout. */
-
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LogIn, LogOut, ShieldCheck } from "lucide-react";
@@ -45,7 +43,6 @@ export default function AuthButton() {
       setAdminBusy(false);
     }
   };
-  // Same size as the Login button, so nothing jumps while the saved login is being read.
   if (!ready)
     return (
       <span aria-hidden="true" className="block h-10 w-[104px] sm:w-[114px]" />

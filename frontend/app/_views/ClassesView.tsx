@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, GraduationCap, Code, Globe, Medal } from 'lucide-react';
@@ -9,23 +8,26 @@ import { Reveal } from '@/components/site/Reveal';
 import { useColumns, useIsMobile } from '@/hooks/use-media';
 import { useLang } from '@/lib/language-context';
 import PageHero from '@/components/site/PageHero';
-import { CLASSES, CourseClass } from '@/lib/api';
+import { useCourseCards } from '@/lib/cms';
+import type { CourseCardData } from '@/lib/course-cards';
+import { ClassCardSkeletons } from '@/components/site/Skeletons';
 import CardBackdrop from '@/components/site/CardBackdrop';
-import { getCardImage } from '@/lib/card-images';
 
-type Category = 'English' | 'Computer' | 'German';
+type Category = CourseCardData['category'];
 
 const CATEGORY_ICONS: Record<Category, typeof GraduationCap> = {
-  English: GraduationCap,
-  Computer: Code,
-  German: Globe,
+  english: GraduationCap,
+  computer: Code,
+  german: Globe,
 };
 
 const CATEGORY_ACCENT: Record<Category, string> = {
-  English: 'text-toxic-500',
-  Computer: 'text-azure',
-  German: 'text-emerald-600',
+  english: 'text-toxic-500',
+  computer: 'text-azure',
+  german: 'text-emerald-600',
 };
+
+const CATEGORIES: Category[] = ['english', 'computer', 'german'];
 
 export default function ClassesView() {
   const { t, lang } = useLang();
@@ -34,11 +36,7 @@ export default function ClassesView() {
   const staggerStep = isMobile ? 0.14 : 0.09;
   const staggerGroup = columns === 1 ? 3 : columns;
 
-  const titleWords = t.classes.title.split(' ');
-  const titleHead = titleWords.slice(0, -1).join(' ');
-  const titleTail = titleWords.slice(-1)[0];
-
-  const CATEGORIES: Category[] = ['English', 'Computer', 'German'];
+  const { cards, loading, error, reload } = useCourseCards();
 
   useEffect(() => {
     if (window.location.hash === '#courses') {
@@ -51,8 +49,8 @@ export default function ClassesView() {
     }
   }, []);
 
-  const renderClassCard = (cls: CourseClass, i: number) => {
-    const cardImage = getCardImage(cls.slug);
+  const renderClassCard = (cls: CourseCardData, i: number) => {
+    const cardImage = cls.image;
     return (
       <Reveal
         key={cls.id}
@@ -76,16 +74,16 @@ export default function ClassesView() {
           {lang === 'fa' ? cls.descriptionFa : cls.description}
         </p>
 
-        {cls.instructor && (
+        {cls.teacher && (
           <p className="mt-4 flex items-center gap-2 font-mono text-sm uppercase tracking-widest text-slate-500" dir={lang === 'fa' ? 'rtl' : 'ltr'}>
             <BookOpen size={14} className="text-toxic-500" />
-            {lang === 'fa' ? cls.instructorFa : cls.instructor}
+            {lang === 'fa' ? cls.teacher.nameFa : cls.teacher.name}
           </p>
         )}
 
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-tint-100 pt-4">
           <Link
-            href={`/classes/${cls.category.toLowerCase()}/available`}
+            href={`/classes/${cls.category}/available`}
             aria-label={`${t.classes.availableClasses}: ${lang === 'fa' ? cls.titleFa : cls.title}`}
             className="group/link inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-widest text-toxic-500 underline-offset-4 hover:underline focus-visible:underline"
           >
@@ -96,27 +94,19 @@ export default function ClassesView() {
             {lang === 'fa' ? cls.durationFa : cls.duration}
           </span>
         </div>
-        <Link
-          href="/best-students"
-          aria-label={`${t.classes.bestStudents}: ${lang === 'fa' ? cls.titleFa : cls.title}`}
-          className="mt-3 inline-flex items-center gap-1.5 self-start font-mono text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-colors hover:text-toxic-500 hover:underline focus-visible:text-toxic-500"
-        >
-          <Medal size={14} aria-hidden="true" />
-          {t.classes.bestStudents}
-        </Link>
       </Reveal>
     );
   };
 
   const renderCategorySection = (category: Category) => {
-    const catClasses = CLASSES.filter((c) => c.category === category);
+    const catClasses = cards.filter((c) => c.category === category);
     if (catClasses.length === 0) return null;
     const Icon = CATEGORY_ICONS[category];
-    const catTitleKey = `cat${category}` as keyof typeof t.classes;
+    const catTitleKey = `cat${category.charAt(0).toUpperCase()}${category.slice(1)}` as keyof typeof t.classes;
     const catDescKey = `${catTitleKey}Desc` as keyof typeof t.classes;
 
     return (
-      <div key={category} id={category.toLowerCase()} className="mb-16 scroll-mt-28 lg:mb-20">
+      <div key={category} id={category} className="mb-16 scroll-mt-28 lg:mb-20">
         <Reveal className="mb-8 lg:mb-10 flex items-center gap-3 sm:gap-4">
           <Icon className={CATEGORY_ACCENT[category]} size={24} />
           <div>
@@ -132,14 +122,14 @@ export default function ClassesView() {
               <CountUp end={catClasses.length} locale={lang} duration={1200} /> {t.classes.classCount}
             </span>
             <Link
-              href={`/classes/${category.toLowerCase()}/available`}
+              href={`/classes/${category}/available`}
               className="group/link inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-widest text-toxic-500 underline-offset-4 hover:underline focus-visible:underline"
             >
               {t.classes.availableClasses}
               <ArrowRight size={14} className="transition-transform duration-300 group-hover/link:translate-x-1 rtl:rotate-180 rtl:group-hover/link:-translate-x-1" aria-hidden="true" />
             </Link>
             <Link
-              href="/best-students"
+              href={`/best-students#${category}`}
               className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-slate-500 underline-offset-4 hover:text-toxic-500 hover:underline focus-visible:underline"
             >
               <Medal size={14} aria-hidden="true" />
@@ -160,7 +150,28 @@ export default function ClassesView() {
       <PageHero page="classes" title={t.classes.title} subtitle={t.classes.subtitle} eyebrow={t.home.est} />
 
       <section id="courses" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-24 scroll-mt-28">
-        {CATEGORIES.map((cat) => renderCategorySection(cat))}
+        {loading && <ClassCardSkeletons label={t.classes.loading} count={6} />}
+
+        {error && (
+          <div role="alert" className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-surface/70 p-6 text-center">
+            <p className="font-body text-slate-600">{t.classes.loadError}</p>
+            <button
+              type="button"
+              onClick={reload}
+              className="mt-4 rounded-full bg-toxic-500 px-5 py-2 font-body text-sm font-semibold text-white hover:bg-toxic-600"
+            >
+              {t.classes.retry}
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && cards.length === 0 && (
+          <p role="status" className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-200 p-8 text-center font-body text-slate-600">
+            {t.classes.empty}
+          </p>
+        )}
+
+        {!loading && !error && CATEGORIES.map((cat) => renderCategorySection(cat))}
       </section>
     </div>
   );

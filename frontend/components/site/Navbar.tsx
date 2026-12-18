@@ -95,7 +95,6 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right side: the account button is OUTSIDE the mobile menu, so it is always visible */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <AuthButton />
         <div className="hidden items-center gap-3 xl:flex">

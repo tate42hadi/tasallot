@@ -1,6 +1,5 @@
 import { PageBody, PageSkeleton, SessionTableSkeleton, Skeleton } from '@/components/site/Skeletons';
 
-/** Department / course "Available Classes" page: header, gender filter and the tables. */
 export default function Loading() {
   return (
     <PageSkeleton>

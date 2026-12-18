@@ -1,6 +1,7 @@
 import json
 import secrets
 
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -11,11 +12,10 @@ from .models import (
     BestStudent,
     ClassItem,
     ContactMessage,
+    CourseCard,
+    CourseName,
     CoursePrice,
     Feedback,
-    FieldOfActivity,
-    FieldsMainImage,
-    GalleryMoment,
     Highlight,
     Milestone,
     PageHero,
@@ -38,7 +38,6 @@ def _thumb(image, size=48, radius=8):
 
 
 def _inject_class_map(form, with_prices=False):
-    """Hands the department -> classes (and prices) map to courses/dymanic_class.js."""
     mapping = {k: [str(item) for item in v] for k, v in CATEGORY_CLASSES.items()}
     script = f"window.CATEGORY_CLASSES = {json.dumps(mapping)};"
     if with_prices:
@@ -47,9 +46,6 @@ def _inject_class_map(form, with_prices=False):
     form.fields['category'].help_text = mark_safe(f"<script>{script}</script>")
 
 
-# -----------------------------------------------------------------------------
-# Classes
-# -----------------------------------------------------------------------------
 @admin.register(ClassItem)
 class ClassItemAdmin(admin.ModelAdmin):
     fields = (
@@ -92,9 +88,6 @@ class CoursePriceAdmin(admin.ModelAdmin):
         return f"{obj.fees:g} Afs"
 
 
-# -----------------------------------------------------------------------------
-# Best students
-# -----------------------------------------------------------------------------
 @admin.register(BestStudent)
 class BestStudentAdmin(admin.ModelAdmin):
     fields = (
@@ -116,7 +109,6 @@ class BestStudentAdmin(admin.ModelAdmin):
     search_fields = ('first_name', 'last_name', 'note')
 
     class Media:
-        # Re-uses the existing category -> class filtering script.
         js = ('courses/dymanic_class.js',)
 
     @admin.display(description='Photo')
@@ -134,14 +126,10 @@ class BestStudentAdmin(admin.ModelAdmin):
         return obj.full_name
 
     def render_change_form(self, request, context, *args, **kwargs):
-        # Only show the classes that belong to the selected department.
         _inject_class_map(context['adminform'].form)
         return super().render_change_form(request, context, *args, **kwargs)
 
 
-# -----------------------------------------------------------------------------
-# Contact messages
-# -----------------------------------------------------------------------------
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ('name', 'email', 'short_message', 'created_at', 'is_read')
@@ -155,7 +143,7 @@ class ContactMessageAdmin(admin.ModelAdmin):
     actions = ['mark_as_read', 'mark_as_unread']
 
     def has_add_permission(self, request):
-        return False  # messages only arrive through the website form
+        return False
 
     @admin.display(description='Message')
     def short_message(self, obj):
@@ -170,9 +158,6 @@ class ContactMessageAdmin(admin.ModelAdmin):
         queryset.update(is_read=False)
 
 
-# -----------------------------------------------------------------------------
-# Feedback (the website's "Rate Us" chat widget)
-# -----------------------------------------------------------------------------
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
     list_display = ('sender_display', 'stars', 'short_message', 'created_at', 'is_read')
@@ -187,7 +172,7 @@ class FeedbackAdmin(admin.ModelAdmin):
     actions = ['mark_as_read', 'mark_as_unread']
 
     def has_add_permission(self, request):
-        return False  # feedback only arrives through the website widget
+        return False
 
     @admin.display(description='From')
     def sender_display(self, obj):
@@ -210,9 +195,6 @@ class FeedbackAdmin(admin.ModelAdmin):
         queryset.update(is_read=False)
 
 
-# -----------------------------------------------------------------------------
-# CMS: page hero pictures
-# -----------------------------------------------------------------------------
 @admin.register(PageHero)
 class PageHeroAdmin(admin.ModelAdmin):
     fields = ('page', 'image', 'preview')
@@ -237,7 +219,6 @@ class PageHeroAdmin(admin.ModelAdmin):
 
     def formfield_for_choice_field(self, db_field, request, **kwargs):
         if db_field.name == 'page':
-            # Adding: only offer pages that don't have a hero picture yet. Editing keeps its page.
             object_id = request.resolver_match.kwargs.get('object_id') if request.resolver_match else None
             if not object_id:
                 used = set(PageHero.objects.values_list('page', flat=True))
@@ -245,9 +226,6 @@ class PageHeroAdmin(admin.ModelAdmin):
         return super().formfield_for_choice_field(db_field, request, **kwargs)
 
 
-# -----------------------------------------------------------------------------
-# CMS: teachers
-# -----------------------------------------------------------------------------
 @admin.register(Teacher)
 class TeacherAdmin(admin.ModelAdmin):
     fieldsets = (
@@ -274,9 +252,6 @@ class TeacherAdmin(admin.ModelAdmin):
         return _thumb(obj.photo, 160, 12)
 
 
-# -----------------------------------------------------------------------------
-# CMS: the website's picture sections (one admin page per section)
-# -----------------------------------------------------------------------------
 class SiteSectionAdmin(admin.ModelAdmin):
     list_display = ('thumb', 'label', 'order', 'is_active')
     list_display_links = ('thumb', 'label')
@@ -301,24 +276,14 @@ class SiteSectionAdmin(admin.ModelAdmin):
 
 @admin.register(ProudMoment)
 class ProudMomentAdmin(SiteSectionAdmin):
-    """Home page slider. Add as many pictures as you like (5 or more works fine)."""
 
     fields = ('title', 'title_fa', 'caption', 'caption_fa', 'image', 'photo_preview', 'order', 'is_active')
 
 
 @admin.register(Highlight)
 class HighlightAdmin(SiteSectionAdmin):
-    """Achievements page slider."""
 
     fields = ('title', 'title_fa', 'caption', 'caption_fa', 'image', 'photo_preview', 'order', 'is_active')
-
-
-@admin.register(GalleryMoment)
-class GalleryMomentAdmin(SiteSectionAdmin):
-    """Achievements page gallery: picture + title + the text shown when a visitor opens it."""
-
-    fields = ('title', 'title_fa', 'caption', 'caption_fa', 'image', 'photo_preview', 'order', 'is_active')
-
 
 @admin.register(Milestone)
 class MilestoneAdmin(SiteSectionAdmin):
@@ -328,33 +293,56 @@ class MilestoneAdmin(SiteSectionAdmin):
     ordering = ('order', 'year', 'id')
 
 
-@admin.register(FieldOfActivity)
-class FieldOfActivityAdmin(SiteSectionAdmin):
-    """The English / Computer / German cards. The picture is optional (shown at the top of the card)."""
+class CourseCardForm(forms.ModelForm):
+    class_names = forms.MultipleChoiceField(
+        required=False,
+        choices=[(value, label) for value, label in CourseName.choices],
+        widget=forms.CheckboxSelectMultiple,
+        label='Available classes shown by this card',
+        help_text='Tick the classes whose sessions open from this card. Only classes of the chosen department are saved.',
+    )
 
-    fields = ('category', 'title', 'title_fa', 'caption', 'caption_fa', 'image', 'photo_preview', 'order', 'is_active')
-    list_display = ('thumb', 'label', 'category', 'order', 'is_active')
+    class Meta:
+        model = CourseCard
+        fields = '__all__'
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.initial['class_names'] = self.instance.class_name_list
 
-@admin.register(FieldsMainImage)
-class FieldsMainImageAdmin(SiteSectionAdmin):
-    """The large background picture behind "Our Fields of Activity". Only one is needed."""
-
-    fields = ('image', 'photo_preview', 'is_active')
-    list_display = ('thumb', 'label', 'is_active')
-    list_editable = ('is_active',)
-
-    def has_add_permission(self, request):
-        return not FieldsMainImage.objects.exists()
-
-    @admin.display(description='Section')
-    def label(self, obj):
-        return 'Main background picture'
+    def clean_class_names(self):
+        return ','.join(self.cleaned_data.get('class_names') or [])
 
 
-# -----------------------------------------------------------------------------
-# Website accounts: Django's Users page, plus the mobile number entered at Sign Up
-# -----------------------------------------------------------------------------
+@admin.register(CourseCard)
+class CourseCardAdmin(admin.ModelAdmin):
+    form = CourseCardForm
+    fieldsets = (
+        ('Card', {'fields': ('category', 'title', 'title_fa', 'description', 'description_fa')}),
+        ('Picture', {'fields': ('image', 'image_preview', 'image_position')}),
+        ('Details', {'fields': ('teacher', 'level', 'duration', 'duration_fa', 'class_names')}),
+        ('Website', {'fields': ('slug', 'order', 'is_active')}),
+    )
+    readonly_fields = ('image_preview',)
+    list_display = ('thumb', 'title', 'category', 'teacher', 'level', 'order', 'is_active')
+    list_display_links = ('thumb', 'title')
+    list_editable = ('order', 'is_active')
+    list_filter = ('category', 'is_active')
+    search_fields = ('title', 'title_fa', 'description')
+    ordering = ('category', 'order', 'id')
+
+    @admin.display(description='Picture')
+    def thumb(self, obj):
+        return _thumb(obj.image, 64, 8)
+
+    @admin.display(description='Preview')
+    def image_preview(self, obj):
+        if not obj or not obj.image:
+            return 'Upload a picture and save to see a preview.'
+        return format_html('<img src="{}" style="max-width:420px;width:100%;height:auto;border-radius:12px;" />', obj.image.url)
+
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
@@ -372,8 +360,6 @@ class UserProfileInline(admin.StackedInline):
 
 
 class UserAdmin(DjangoUserAdmin):
-    # Passwords are stored hashed (that is how Django works) and are NOT shown. To help a user who forgot theirs:
-    # tick them in the list and run "Give a new temporary password", or use the "this form" link on their page.
     inlines = [UserProfileInline]
     readonly_fields = ('plain_password_display',)
     fieldsets = ((None, {'fields': ('username', 'password', 'plain_password_display')}),) + DjangoUserAdmin.fieldsets[1:]

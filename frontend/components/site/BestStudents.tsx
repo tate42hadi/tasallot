@@ -2,25 +2,34 @@
 
 import { BestStudentsSkeleton } from '@/components/site/Skeletons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Medal } from 'lucide-react';
+import { Code, GraduationCap, Globe, Medal } from 'lucide-react';
 import { useLang } from '@/lib/language-context';
 import { Reveal } from '@/components/site/Reveal';
 import BestStudentCard from '@/components/site/BestStudentCard';
+import { CountUp } from '@/components/site/CountUp';
 import { getBestStudents, type BestStudent } from '@/lib/api';
 
-type Filter = 'all' | BestStudent['category'];
-const FILTERS: Filter[] = ['all', 'english', 'computer', 'german'];
+type Department = BestStudent['category'];
 
-// With exactly 3 featured students they form a podium: the first (newest) one is in the middle and lifted.
-const PODIUM_CLASSES = ['lg:order-2', 'lg:order-1 lg:mt-8', 'lg:order-3 lg:mt-8'];
+const DEPARTMENTS: Department[] = ['english', 'german', 'computer'];
+
+const DEPARTMENT_ICONS: Record<Department, typeof GraduationCap> = {
+  english: GraduationCap,
+  computer: Code,
+  german: Globe,
+};
+
+const DEPARTMENT_ACCENT: Record<Department, string> = {
+  english: 'text-toxic-500',
+  computer: 'text-azure',
+  german: 'text-emerald-600',
+};
 
 export default function BestStudents({ showHeading = true }: { showHeading?: boolean }) {
   const { t, lang } = useLang();
   const b = t.bestStudents;
   const [students, setStudents] = useState<BestStudent[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [filter, setFilter] = useState<Filter>('all');
 
   const load = useCallback(async (silent: boolean) => {
     try {
@@ -33,7 +42,6 @@ export default function BestStudents({ showHeading = true }: { showHeading?: boo
 
   useEffect(() => {
     load(false);
-    // Pick up students added / deleted in the admin when the visitor comes back to the tab.
     const refresh = () => {
       if (document.visibilityState === 'visible') load(true);
     };
@@ -45,70 +53,50 @@ export default function BestStudents({ showHeading = true }: { showHeading?: boo
     };
   }, [load]);
 
-  // Opened through /best-students#best-students: scroll again once the cards have loaded (the layout shifts).
   useEffect(() => {
-    if (status === 'ready' && window.location.hash === '#best-students') {
-      document.getElementById('best-students')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (status !== 'ready') return;
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [status]);
 
-  const { featured, rest } = useMemo(() => {
-    const list = students.filter((s) => filter === 'all' || s.category === filter);
-    const top = list.filter((s) => s.is_featured).slice(0, 3);
-    return { featured: top, rest: list.filter((s) => !top.includes(s)) };
-  }, [students, filter]);
+  const byDepartment = useMemo(
+    () =>
+      DEPARTMENTS.reduce(
+        (groups, department) => ({ ...groups, [department]: students.filter((s) => s.category === department) }),
+        {} as Record<Department, BestStudent[]>
+      ),
+    [students]
+  );
 
   const words = b.title.split(' ');
   const titleTail = words.pop() ?? '';
   const titleHead = words.join(' ');
+  const titles: Record<Department, string> = {
+    english: b.deptEnglish,
+    computer: b.deptComputer,
+    german: b.deptGerman,
+  };
   const labelsFor = (s: BestStudent) => ({
     featured: b.featuredBadge,
     cls: b.classLabel,
     time: b.timeLabel,
     department: b.filters[s.category],
   });
-  const podium = featured.length === 3;
-  // No best students at all (nothing published in the admin yet) vs. nothing in the chosen department.
-  const noStudents = status === 'ready' && students.length === 0;
-  const isEmpty = status === 'ready' && !noStudents && featured.length + rest.length === 0;
 
   return (
-    <section id="best-students" aria-labelledby="best-students-title" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-12 sm:px-6 sm:py-16 lg:px-20 lg:py-24">
+    <section id="best-students" aria-labelledby={showHeading ? 'best-students-title' : undefined} className="mx-auto max-w-7xl scroll-mt-28 px-4 py-12 sm:px-6 sm:py-16 lg:px-20 lg:py-24">
       {showHeading && (
-      <Reveal className="mb-8 text-center sm:mb-10">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-toxic-500">{b.label}</p>
-        <h2 id="best-students-title" className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          {titleHead && <>{titleHead} </>}
-          <span className="text-toxic-500">{titleTail}</span>
-        </h2>
-        <p className="mx-auto mt-4 max-w-2xl font-body text-sm text-slate-600 sm:text-base">{b.subtitle}</p>
-      </Reveal>
+        <Reveal className="mb-8 text-center sm:mb-10">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-toxic-500">{b.label}</p>
+          <h2 id="best-students-title" className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            {titleHead && <>{titleHead} </>}
+            <span className="text-toxic-500">{titleTail}</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl font-body text-sm text-slate-600 sm:text-base">{b.subtitle}</p>
+        </Reveal>
       )}
 
-      {/* Department filter tabs (hidden while there is nothing to filter) */}
-      {!noStudents && (
-      <Reveal className="mb-10 flex flex-wrap justify-center gap-2 sm:mb-14">
-        <div role="group" aria-label={b.filtersLabel} className="flex flex-wrap justify-center gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
-              className={`rounded-full border px-4 py-2 font-body text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-toxic-500 ${
-                filter === f
-                  ? 'border-toxic-500 bg-toxic-500 text-white shadow-md'
-                  : 'border-slate-200 bg-surface/70 text-slate-700 hover:border-toxic-500 hover:text-toxic-600'
-              }`}
-            >
-              {b.filters[f]}
-            </button>
-          ))}
-        </div>
-      </Reveal>
-      )}
-
-      {status === 'loading' && <BestStudentsSkeleton label={b.loading} count={4} />}
+      {status === 'loading' && <BestStudentsSkeleton label={b.loading} count={6} />}
 
       {status === 'error' && (
         <div role="alert" className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-surface/70 p-6 text-center">
@@ -126,65 +114,44 @@ export default function BestStudents({ showHeading = true }: { showHeading?: boo
         </div>
       )}
 
-      {noStudents && (
-        <Reveal
-          role="status"
-          className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-dashed border-tint-200 bg-surface px-6 py-16 text-center shadow-sm"
-        >
-          <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-toxic-500/10 text-toxic-500">
-            <Medal size={30} aria-hidden="true" />
-          </span>
-          <p className="font-display text-xl font-bold text-slate-900 sm:text-2xl">{b.emptyPage}</p>
-          <p className="mt-2 max-w-sm font-body text-sm text-slate-600 sm:text-base">{b.emptyPageHint}</p>
-        </Reveal>
-      )}
+      {status === 'ready' &&
+        DEPARTMENTS.map((department) => {
+          const list = byDepartment[department];
+          const Icon = DEPARTMENT_ICONS[department];
+          return (
+            <div key={department} id={department} className="mb-16 scroll-mt-28 lg:mb-20">
+              <Reveal className="mb-8 flex items-center gap-3 sm:gap-4 lg:mb-10">
+                <Icon className={DEPARTMENT_ACCENT[department]} size={24} />
+                <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
+                  {titles[department]}
+                </h2>
+                <span className="ms-auto hidden font-mono text-xs uppercase tracking-widest text-slate-400 sm:block">
+                  <CountUp end={list.length} locale={lang} duration={1200} /> {b.studentsCount}
+                </span>
+              </Reveal>
 
-      {isEmpty && (
-        <p role="status" className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-200 p-8 text-center font-body text-slate-600">
-          {b.emptyFilter}
-        </p>
-      )}
-
-      {status === 'ready' && !isEmpty && !noStudents && (
-        <>
-          {/* Featured / podium spotlight */}
-          {featured.length > 0 && (
-            <ul className="mx-auto flex flex-wrap justify-center gap-4 sm:gap-6 lg:items-start">
-              <AnimatePresence mode="popLayout">
-                {featured.map((s, i) => (
-                  <motion.li
-                    layout
-                    key={s.id}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.25 }}
-                    className={`w-full max-w-sm sm:max-w-none sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] ${podium ? PODIUM_CLASSES[i] : ''}`}
-                  >
-                    <BestStudentCard student={s} featured lang={lang} labels={labelsFor(s)} delay={i * 0.08} />
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
-          )}
-
-          {/* Remaining top students */}
-          {rest.length > 0 && (
-            <>
-              {featured.length > 0 && (
-                <h3 className="mb-6 mt-14 text-center font-display text-xl font-bold text-slate-900 sm:mt-20 sm:text-2xl">{b.moreTitle}</h3>
-              )}
-              <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-                <AnimatePresence mode="popLayout">
-                  {rest.map((s, i) => (
-                    <motion.li layout key={s.id} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25 }}>
-                      <BestStudentCard student={s} lang={lang} labels={labelsFor(s)} delay={(i % 4) * 0.06} />
-                    </motion.li>
+              {list.length === 0 ? (
+                <Reveal
+                  role="status"
+                  className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-dashed border-tint-200 bg-surface px-6 py-12 text-center shadow-sm"
+                >
+                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-toxic-500/10 text-toxic-500">
+                    <Medal size={26} aria-hidden="true" />
+                  </span>
+                  <p className="font-body text-sm text-slate-600 sm:text-base">{b.deptEmpty}</p>
+                </Reveal>
+              ) : (
+                <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+                  {list.map((s, i) => (
+                    <li key={s.id}>
+                      <BestStudentCard student={s} featured={s.is_featured} lang={lang} labels={labelsFor(s)} delay={(i % 3) * 0.06} />
+                    </li>
                   ))}
-                </AnimatePresence>
-              </ul>
-            </>
-          )}
-        </>
-      )}
+                </ul>
+              )}
+            </div>
+          );
+        })}
     </section>
   );
 }

@@ -5,11 +5,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 from .authentication import SignedTokenAuthentication
-from .models import ClassItem, BestStudent, ContactMessage, Feedback, PageHero, SiteMedia, Teacher
+from .models import ClassItem, BestStudent, ContactMessage, CourseCard, Feedback, PageHero, SiteMedia, Teacher
 from .serializers import (
     BestStudentSerializer,
     ClassItemSerializer,
     ContactMessageSerializer,
+    CourseCardSerializer,
     FeedbackCreateSerializer,
     FeedbackSerializer,
     PageHeroSerializer,
@@ -22,8 +23,15 @@ class ClassItemListView(generics.ListAPIView):
     serializer_class = ClassItemSerializer
 
 
+class CourseCardListView(generics.ListAPIView):
+    serializer_class = CourseCardSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return CourseCard.objects.filter(is_active=True).select_related('teacher').order_by('order', 'id')
+
+
 class PageHeroListView(generics.ListAPIView):
-    """GET /api/page-heroes/ - the hero picture of every page that has one."""
 
     queryset = PageHero.objects.all()
     serializer_class = PageHeroSerializer
@@ -31,7 +39,6 @@ class PageHeroListView(generics.ListAPIView):
 
 
 class TeacherListView(generics.ListAPIView):
-    """GET /api/teachers/ - every teacher, in the order set in the admin. Deleted teachers disappear."""
 
     queryset = Teacher.objects.all()
     serializer_class = TeacherSerializer
@@ -39,7 +46,6 @@ class TeacherListView(generics.ListAPIView):
 
 
 class SiteMediaListView(generics.ListAPIView):
-    """GET /api/site-media/ - pictures of all the website's picture sections (filter with ?section=...)."""
 
     serializer_class = SiteMediaSerializer
     pagination_class = None
@@ -51,7 +57,6 @@ class SiteMediaListView(generics.ListAPIView):
 
 
 class BestStudentListView(generics.ListAPIView):
-    # Featured students first, then newest first (see BestStudent.Meta.ordering).
     queryset = BestStudent.objects.all()
     serializer_class = BestStudentSerializer
     pagination_class = None
@@ -59,34 +64,24 @@ class BestStudentListView(generics.ListAPIView):
 
 class ContactRateThrottle(AnonRateThrottle):
     scope = 'contact'
-    rate = '10/hour'  # per visitor IP, protects the form from spam
+    rate = '10/hour'
 
 
 class ContactMessageCreateView(generics.CreateAPIView):
-    """POST /api/contact/ — public endpoint used by the website's contact form."""
 
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
-    authentication_classes = []  # anonymous visitors: no session, so no CSRF token is needed
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [ContactRateThrottle]
 
     def create(self, request, *args, **kwargs):
-        # Hidden "website" field: real visitors never fill it, bots do. Pretend success and drop it.
         if request.data.get('website'):
             return Response({'detail': 'ok'}, status=status.HTTP_201_CREATED)
         return super().create(request, *args, **kwargs)
 
 
-# -----------------------------------------------------------------------------
-# Feedback / rating widget
-# -----------------------------------------------------------------------------
 class LenientSignedTokenAuthentication(SignedTokenAuthentication):
-    """The website's token check, but a missing/stale token just means "not logged in" instead of a 401.
-
-    A guest with an old token in the browser can still send feedback; protected actions are still refused by
-    the IsSuperUser permission (which answers 401 because this class keeps the WWW-Authenticate header).
-    """
 
     def authenticate(self, request):
         try:
@@ -102,8 +97,6 @@ class IsSuperUser(BasePermission):
 
 
 class FeedbackRateThrottle(SimpleRateThrottle):
-    """Only POST is limited (per visitor IP): more than 10 messages within one minute is refused, so normal use is
-    never blocked. GET is not limited, so the admin can keep refreshing the inbox."""
 
     scope = 'feedback'
     rate = '10/min'
@@ -118,10 +111,6 @@ class FeedbackRateThrottle(SimpleRateThrottle):
 
 
 class FeedbackView(APIView):
-    """
-    POST /api/feedback/  - public: a visitor sends a 1-5 rating + message (+ optional name).
-    GET  /api/feedback/  - superuser only: every feedback, newest first, plus the unread count.
-    """
 
     authentication_classes = [LenientSignedTokenAuthentication]
     throttle_classes = [FeedbackRateThrottle]
@@ -140,7 +129,6 @@ class FeedbackView(APIView):
         })
 
     def post(self, request):
-        # Hidden "website" field: real visitors never fill it, bots do. Pretend success and drop it.
         if request.data.get('website'):
             return Response({'detail': 'ok'}, status=status.HTTP_201_CREATED)
 
@@ -153,10 +141,6 @@ class FeedbackView(APIView):
 
 
 class FeedbackMarkReadView(APIView):
-    """
-    PATCH /api/feedback/mark-read/  - superuser only.
-    Body {"ids": [1, 2]} marks those messages as read; without "ids" every unread message is marked.
-    """
 
     authentication_classes = [LenientSignedTokenAuthentication]
     permission_classes = [IsSuperUser]

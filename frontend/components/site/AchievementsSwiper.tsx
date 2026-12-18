@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useReducedMotion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperClass } from 'swiper';
-import { A11y, Autoplay, EffectFade, Keyboard, Navigation, Pagination } from 'swiper/modules';
+import { A11y, Autoplay, EffectFade, Keyboard, Navigation } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/effect-fade';
 import 'swiper/css/pagination';
@@ -17,7 +17,6 @@ import SwiperDots from '@/components/site/SwiperDots';
 const AUTOPLAY_MS = 5500;
 
 interface AchievementsSwiperProps {
-  /** Which picture section of the Django admin feeds this slider. */
   section: Extract<MediaSection, 'proud_moments' | 'highlights'>;
   priority?: boolean;
   className?: string;
@@ -45,7 +44,6 @@ export default function AchievementsSwiper({ section, priority = false, classNam
 
   useEffect(() => setIndex(0), [lang, slides.length]);
 
-  // Same height as the finished slider, so nothing jumps when the pictures arrive.
   if (loading) return <SliderSkeleton label={rtl ? 'در حال بارگذاری…' : 'Loading…'} className={`${SIZE} ${className}`} />;
   if (slides.length === 0) return null;
   const canLoop = slides.length > 2;

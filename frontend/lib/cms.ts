@@ -1,27 +1,15 @@
 'use client';
 
-/**
- * CMS content from Django: page hero pictures, teachers and the website's picture sections.
- *
- *  - One small in-memory cache (30 s) so several sections on a page share one request.
- *  - While a request is running the hooks report `loading` so components can show a skeleton.
- *  - If Django cannot be reached, every hook falls back to the static content that shipped with the
- *    site (so the website is never blank). If Django answers with an empty list, that is respected
- *    (e.g. the admin deleted every teacher -> no teacher cards).
- */
-
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { TEACHERS, type Teacher } from '@/lib/api';
-import { ACHIEVEMENT_CARDS, MILESTONES, SWIPER_SLIDES, type Localized } from '@/lib/achievements';
-import { translations, type Language } from '@/lib/translations';
+import { MILESTONES, SWIPER_SLIDES, type Localized } from '@/lib/achievements';
+import type { Language } from '@/lib/translations';
+import { toCourseCard, type ApiCourseCard, type CourseCardData } from '@/lib/course-cards';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 const TTL_MS = 30_000;
 
-// ---------------------------------------------------------------------------
-// Fetching
-// ---------------------------------------------------------------------------
 const cache = new Map<string, { at: number; promise: Promise<unknown> }>();
 
 function cachedGet<T>(path: string): Promise<T> {
@@ -36,13 +24,9 @@ function cachedGet<T>(path: string): Promise<T> {
   return promise;
 }
 
-// Remember how many items a section had last time, so its skeleton can have the same height (no layout shift).
 const lastCounts = new Map<string, number>();
 export const rememberedCount = (key: string, fallback: number) => lastCounts.get(key) ?? fallback;
 
-// ---------------------------------------------------------------------------
-// Page heroes
-// ---------------------------------------------------------------------------
 export type HeroPage = 'home' | 'classes' | 'about' | 'achievements' | 'contact';
 export const DEFAULT_HERO_IMAGE = '/images/gallery/graduation-2.webp';
 
@@ -59,10 +43,6 @@ const preload = (url: string) =>
     img.src = url;
   });
 
-/**
- * Hero picture of a page. Returns the inline style to put on the `.hero-photo` element
- * (it sets the --hero-img CSS variable) and `loading`, true until the picture is ready.
- */
 export function usePageHero(page: HeroPage): { style: CSSProperties; loading: boolean } {
   const [image, setImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,9 +74,6 @@ export function usePageHero(page: HeroPage): { style: CSSProperties; loading: bo
   };
 }
 
-// ---------------------------------------------------------------------------
-// Teachers
-// ---------------------------------------------------------------------------
 interface ApiTeacher {
   id: number;
   full_name: string;
@@ -132,7 +109,6 @@ export interface TeachersState {
   loading: boolean;
 }
 
-/** Same ids as the static list, so the Home spotlight of the fallback matches the old design. */
 const FALLBACK_HOME_ORDER: Record<number, number> = { 4: 1, 17: 2, 1: 3, 2: 4, 5: 5 };
 const FALLBACK_TEACHERS: Teacher[] = TEACHERS.map((t) => ({
   ...t,
@@ -160,17 +136,12 @@ export function useTeachers(): TeachersState {
   return state;
 }
 
-/** The (up to 5) teachers of the Home spotlight, in the order set in the admin. */
 export const spotlightOf = (teachers: Teacher[]): Teacher[] => {
   const picked = teachers.filter((t) => t.showOnHome).sort((a, b) => (a.homeOrder ?? 100) - (b.homeOrder ?? 100));
   return (picked.length ? picked : teachers).slice(0, 5);
 };
 
-// ---------------------------------------------------------------------------
-// Website picture sections
-// ---------------------------------------------------------------------------
-export type MediaSection = 'proud_moments' | 'fields_main' | 'fields' | 'highlights' | 'milestones' | 'gallery';
-
+export type MediaSection = 'proud_moments' | 'highlights' | 'milestones';
 interface ApiSiteMedia {
   id: number;
   section: MediaSection;
@@ -181,7 +152,6 @@ interface ApiSiteMedia {
   alt: string;
   alt_fa: string;
   year: number | null;
-  category: string;
   image: string | null;
   order: number;
 }
@@ -193,19 +163,13 @@ export interface MediaItem {
   caption: Localized;
   alt: Localized;
   year?: number;
-  category?: string;
-  /** false when no picture was uploaded: `image` is then the static default of the section. */
   hasOwnImage: boolean;
 }
 
-/** Shown when a section's entry has no uploaded picture (and as the "Django is down" pictures). */
 export const SECTION_FALLBACK_IMAGE: Record<MediaSection, string> = {
   proud_moments: '/images/gallery/graduation-2.webp',
   highlights: '/images/gallery/graduation-1.webp',
-  gallery: '/images/gallery/class.webp',
   milestones: '/images/gallery/graduation-1.webp',
-  fields_main: '/images/gallery/class.webp',
-  fields: '/images/gallery/class.webp',
 };
 
 const both = (en: string, fa: string): Localized => ({ en, fa: fa || en });
@@ -218,7 +182,6 @@ const toMedia = (m: ApiSiteMedia): MediaItem => ({
   caption: both(m.caption, m.caption_fa),
   alt: { en: m.alt || m.title || m.caption, fa: m.alt_fa || m.title_fa || m.alt || m.title || m.caption_fa || m.caption },
   year: m.year ?? undefined,
-  category: m.category || undefined,
 });
 
 const slideToMedia = (s: (typeof SWIPER_SLIDES)[number]): MediaItem => ({
@@ -231,22 +194,6 @@ const FALLBACK_MEDIA: Record<MediaSection, MediaItem[]> = {
   milestones: MILESTONES.map((m) => ({
     id: m.id, image: m.image, hasOwnImage: true, year: m.year, title: { en: '', fa: '' }, caption: m.description, alt: m.alt,
   })),
-  gallery: ACHIEVEMENT_CARDS.map((c) => ({
-    id: c.id, image: c.image, hasOwnImage: true, title: c.title, caption: c.description, alt: c.title,
-  })),
-  fields_main: [
-    { id: 'fm', image: SECTION_FALLBACK_IMAGE.fields_main, hasOwnImage: true, title: { en: '', fa: '' }, caption: { en: '', fa: '' }, alt: { en: '', fa: '' } },
-  ],
-  fields: (['English', 'Computer', 'German'] as const).map((k, i) => {
-    const en = translations.en.home as Record<string, string>;
-    const fa = translations.fa.home as Record<string, string>;
-    return {
-      id: `f-${k}`, image: '', hasOwnImage: false, category: k.toLowerCase(),
-      title: { en: en[`lang${k}Title`], fa: fa[`lang${k}Title`] },
-      caption: { en: en[`lang${k}Desc`], fa: fa[`lang${k}Desc`] },
-      alt: { en: en[`lang${k}Title`], fa: fa[`lang${k}Title`] },
-    } as MediaItem;
-  }),
 };
 
 export interface MediaState {
@@ -276,3 +223,28 @@ export function useSiteMedia(section: MediaSection): MediaState {
 }
 
 export const pickLang = (value: Localized, lang: Language) => value[lang] || value.en;
+
+export interface CourseCardsState {
+  cards: CourseCardData[];
+  loading: boolean;
+  error: boolean;
+  reload: () => void;
+}
+
+export function useCourseCards(): CourseCardsState {
+  const [state, setState] = useState<Omit<CourseCardsState, 'reload'>>({ cards: [], loading: true, error: false });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    setState((prev) => ({ ...prev, loading: true, error: false }));
+    cachedGet<ApiCourseCard[]>('/api/course-cards/')
+      .then((list) => alive && setState({ cards: list.map(toCourseCard), loading: false, error: false }))
+      .catch(() => alive && setState({ cards: [], loading: false, error: true }));
+    return () => {
+      alive = false;
+    };
+  }, [attempt]);
+
+  return { ...state, reload: () => setAttempt((n) => n + 1) };
+}
