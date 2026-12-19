@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { TEACHERS, type Teacher } from '@/lib/api';
-import { MILESTONES, SWIPER_SLIDES, type Localized } from '@/lib/achievements';
+import { HIGHLIGHT_STORIES, SWIPER_SLIDES, type Localized } from '@/lib/achievements';
 import type { Language } from '@/lib/translations';
 import { toCourseCard, type ApiCourseCard, type CourseCardData } from '@/lib/course-cards';
 
@@ -141,7 +141,7 @@ export const spotlightOf = (teachers: Teacher[]): Teacher[] => {
   return (picked.length ? picked : teachers).slice(0, 5);
 };
 
-export type MediaSection = 'proud_moments' | 'highlights' | 'milestones';
+export type MediaSection = 'proud_moments' | 'highlights';
 interface ApiSiteMedia {
   id: number;
   section: MediaSection;
@@ -151,7 +151,6 @@ interface ApiSiteMedia {
   caption_fa: string;
   alt: string;
   alt_fa: string;
-  year: number | null;
   image: string | null;
   order: number;
 }
@@ -162,14 +161,12 @@ export interface MediaItem {
   title: Localized;
   caption: Localized;
   alt: Localized;
-  year?: number;
   hasOwnImage: boolean;
 }
 
 export const SECTION_FALLBACK_IMAGE: Record<MediaSection, string> = {
   proud_moments: '/images/gallery/graduation-2.webp',
   highlights: '/images/gallery/graduation-1.webp',
-  milestones: '/images/gallery/graduation-1.webp',
 };
 
 const both = (en: string, fa: string): Localized => ({ en, fa: fa || en });
@@ -181,19 +178,15 @@ const toMedia = (m: ApiSiteMedia): MediaItem => ({
   title: both(m.title, m.title_fa),
   caption: both(m.caption, m.caption_fa),
   alt: { en: m.alt || m.title || m.caption, fa: m.alt_fa || m.title_fa || m.alt || m.title || m.caption_fa || m.caption },
-  year: m.year ?? undefined,
 });
 
-const slideToMedia = (s: (typeof SWIPER_SLIDES)[number]): MediaItem => ({
+const slideToMedia = (s: (typeof SWIPER_SLIDES)[number] | (typeof HIGHLIGHT_STORIES)[number]): MediaItem => ({
   id: s.id, image: s.src, hasOwnImage: true, title: s.title, caption: s.caption, alt: s.title,
 });
 
 const FALLBACK_MEDIA: Record<MediaSection, MediaItem[]> = {
   proud_moments: SWIPER_SLIDES.map(slideToMedia),
-  highlights: SWIPER_SLIDES.map(slideToMedia),
-  milestones: MILESTONES.map((m) => ({
-    id: m.id, image: m.image, hasOwnImage: true, year: m.year, title: { en: '', fa: '' }, caption: m.description, alt: m.alt,
-  })),
+  highlights: HIGHLIGHT_STORIES.map(slideToMedia),
 };
 
 export interface MediaState {

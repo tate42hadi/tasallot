@@ -187,21 +187,20 @@ export function SliderSkeleton({ label, className = 'aspect-[16/10] w-full' }: {
   );
 }
 
-export function TimelineSkeleton({ label }: { label: string }) {
-  const count = rememberedCount('milestones', 4);
+export function ZigZagSkeleton({ label }: { label: string }) {
+  const count = rememberedCount('highlights', 3);
   return (
     <Status label={label}>
-      <ol aria-hidden="true" className="ach-timeline">
+      <ol aria-hidden="true" dir="ltr" className="space-y-12 sm:space-y-16 lg:space-y-24">
         {Array.from({ length: count }, (_, i) => (
-          <li key={i} className={`ach-tl-item ${i % 2 === 0 ? 'ach-tl-item--media-start' : 'ach-tl-item--media-end'}`}>
-            <figure className="ach-tl-media">
-              <Skeleton className="absolute inset-0 rounded-none" />
-            </figure>
-            <span className="ach-tl-marker" />
-            <div className="ach-tl-body">
-              <Skeleton className="h-[33px] w-24 rounded" />
-              <Skeleton className="mt-3 h-4 w-full rounded" />
+          <li key={i} className="grid items-center gap-6 md:grid-cols-2 md:gap-10 lg:gap-16">
+            <Skeleton className={`aspect-[4/3] w-full rounded-2xl md:row-start-1 ${i % 2 === 0 ? 'md:col-start-2' : 'md:col-start-1'}`} />
+            <div className={`md:row-start-1 ${i % 2 === 0 ? 'md:col-start-1' : 'md:col-start-2'}`}>
+              <Skeleton className="h-4 w-12 rounded" />
+              <Skeleton className="mt-4 h-8 w-2/3 rounded" />
+              <Skeleton className="mt-5 h-4 w-full rounded" />
               <Skeleton className="mt-2 h-4 w-11/12 rounded" />
+              <Skeleton className="mt-2 h-4 w-full rounded" />
               <Skeleton className="mt-2 h-4 w-2/3 rounded" />
             </div>
           </li>
@@ -210,7 +209,6 @@ export function TimelineSkeleton({ label }: { label: string }) {
     </Status>
   );
 }
-
 export function PageSkeleton({ children, home = false }: { children: React.ReactNode; home?: boolean }) {
   const { t } = useLang();
   return (

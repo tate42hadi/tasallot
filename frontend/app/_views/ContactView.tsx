@@ -1,6 +1,7 @@
 'use client';
 
-import { type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   MapPin,
   Phone,
@@ -10,6 +11,8 @@ import {
   MessageCircle,
   Send,
   ArrowUpRight,
+  Check,
+  Copy,
 } from 'lucide-react';
 import { Reveal } from '@/components/site/Reveal';
 import { useLang } from '@/lib/language-context';
@@ -18,10 +21,30 @@ import ContactForm from '@/components/site/ContactForm';
 import { SOCIAL_LINKS, type SocialId } from '@/lib/social';
 
 const PHONE_NUMBERS = [
-  '078 595 6719',
-  '078 031 7194',
-  '078 094 0714',
+  '+93 78 595 6719',
+  '+93 78 031 7194',
+  '+93 78 094 0714',
 ];
+
+const TOAST_MS = 1800;
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const done = document.execCommand('copy');
+    document.body.removeChild(area);
+    return done;
+  }
+}
 
 const SOCIAL_META: Record<
   SocialId,
@@ -60,6 +83,23 @@ const SOCIAL_META: Record<
 
 export default function ContactView() {
   const { t, lang } = useLang();
+  const reduce = useReducedMotion();
+  const [toast, setToast] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    []
+  );
+
+  const copyNumber = async (num: string) => {
+    if (!(await copyText(num))) return;
+    setToast(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(false), TOAST_MS);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -131,18 +171,25 @@ export default function ContactView() {
                     activate
                     className="group/phone border border-slate-200 transition-all duration-500 hover:border-toxic-500/40 hover:bg-toxic-500/5 data-[active=true]:border-toxic-500/40 data-[active=true]:bg-toxic-500/5"
                   >
-                    <a
-                      href={`tel:${num.replace(/\s/g, '')}`}
-                      className="flex items-center gap-4 px-5 py-4"
+                    <button
+                      type="button"
+                      onClick={() => copyNumber(num)}
+                      aria-label={`${t.contact.copyNumber}: ${num}`}
+                      className="flex w-full cursor-pointer items-center gap-4 px-5 py-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toxic-500"
                     >
                       <Phone
                         size={18}
                         className="text-slate-400 transition-colors duration-500 group-hover/phone:text-toxic-500 group-data-[active=true]/phone:text-toxic-500"
                       />
-                      <span className="font-display text-xl font-bold text-slate-900 lg:text-2xl tracking-wide">
+                      <span dir="ltr" className="font-display text-xl font-bold text-slate-900 lg:text-2xl tracking-wide">
                         {num}
                       </span>
-                    </a>
+                      <Copy
+                        size={16}
+                        aria-hidden="true"
+                        className="ms-auto text-slate-400 transition-colors duration-500 group-hover/phone:text-toxic-500 group-data-[active=true]/phone:text-toxic-500"
+                      />
+                    </button>
                   </Reveal>
                 ))}
               </div>
@@ -246,6 +293,25 @@ export default function ContactView() {
       <section id="message" aria-labelledby="contact-form-title" className="scroll-mt-28 bg-tint-50 px-4 py-16 sm:px-6 lg:px-20 lg:py-24">
         <ContactForm />
       </section>
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: reduce ? 0 : 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduce ? 0 : 16 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+          >
+            <span className="flex items-center gap-2 rounded-full border border-toxic-500/40 bg-surface px-5 py-3 font-body text-sm font-semibold text-slate-900 shadow-lg">
+              <Check size={16} aria-hidden="true" className="text-toxic-500" />
+              {t.contact.numberCopied}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

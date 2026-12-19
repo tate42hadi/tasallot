@@ -61,7 +61,7 @@ class Command(BaseCommand):
         self.seed_heroes()
         self.seed_teachers(data['teachers'])
         self.seed_slides(S.PROUD_MOMENTS, data['slides'])
-        self.seed_slides(S.HIGHLIGHTS, data['slides'])
+        self.seed_slides(S.HIGHLIGHTS, data['highlights'])
         self.seed_milestones(data['milestones'])
         call_command('seed_course_cards')
         self.stdout.write(self.style.SUCCESS('Done. Open the admin to see everything.'))

@@ -133,7 +133,7 @@ export default function AboutView() {
         <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-toxic-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-azure/10 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 scroll-mt-32">
-        <Reveal className="mb-8 sm:mb-12 flex items-center justify-between flex-wrap gap-4">
+        <Reveal className="mb-4 sm:mb-6 flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-toxic-500">{t.about.facultyLabel}</span>
             <div className="h-px w-16 bg-toxic-500" />
@@ -141,6 +141,10 @@ export default function AboutView() {
           <span className="font-mono text-xs text-slate-500">
             <CountUp key={teachersLoading ? 'static' : teachers.length} end={teachersLoading ? CENTER_STATS.teachers : teachers.length} locale={lang} duration={1500} /> {t.about.instructors}
           </span>
+        </Reveal>
+
+        <Reveal as="p" delay={0.1} className="mb-8 max-w-3xl font-body text-base text-slate-700 sm:mb-12 sm:text-lg">
+          {t.about.facultyIntro}
         </Reveal>
 
         {teachersLoading ? (
